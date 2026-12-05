@@ -255,17 +255,18 @@ The sequence is per project; the first task in `PAY` is `PAY-1`. If the created 
 
 ### `PATCH /api/tasks/:ref`
 
-Update task fields: `title`, `description`, `priority`, `labels`, `attention`, `unverified`, `assigneeKind`, `assigneeRef`. Returns the updated task.
+Update task fields: `title`, `description`, `priority`, `labels`, `attention`, `unverified`, `assigneeKind`, `assigneeRef`. Returns the updated task. `actor` (`human` | `agent` | `system`, default `human`) sets who the activity entry is attributed to; the MCP server always sends `agent`.
 
 ### `POST /api/tasks/:ref/move`
 
 Move a task. Returns the updated task.
 
 ```json
-{ "status": "review", "position": 1536, "afterId": "PAY-3", "beforeId": "PAY-4" }
+{ "status": "review", "position": 1536, "afterId": "PAY-3", "beforeId": "PAY-4", "actor": "human" }
 ```
 
 - `status` is required.
+- `actor` (`human` | `agent` | `system`, default `human`) sets who the `task.moved` activity entry is attributed to; the MCP server always sends `agent`.
 - Position precedence: explicit `position`, then `afterId`/`beforeId`, then the end of the target column (or the current position when moving within the same column).
 - `afterId`/`beforeId` must reference a task **in the target column** (same project, target status). The card is then inserted next to that neighbour with the fractional `positionBetween` helper. A neighbour that lives in another column is ignored and the card is appended to the end of the target column, because a position from a different column would collide with the target column's own sequence. An unknown id returns `404 not_found`.
 - Illegal transitions return `409 invalid_transition`.

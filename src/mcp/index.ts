@@ -173,7 +173,7 @@ server.registerTool(
       unverified: z.boolean().optional()
     }
   },
-  async ({ id, ...patch }) => guarded(() => client.updateTask(id, patch))
+  async ({ id, ...patch }) => guarded(() => client.updateTask(id, { ...patch, actor: 'agent' }))
 )
 
 server.registerTool(
@@ -188,7 +188,8 @@ server.registerTool(
       position: z.number().optional().describe('Optional fractional position within the column')
     }
   },
-  async ({ id, status, position }) => guarded(() => client.moveTask(id, { status, position }))
+  async ({ id, status, position }) =>
+    guarded(() => client.moveTask(id, { status, position, actor: 'agent' }))
 )
 
 server.registerTool(

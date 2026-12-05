@@ -520,7 +520,8 @@ export class BoardStore {
       assigneeKind?: 'human' | 'agent' | null
       assigneeRef?: string | null
       prUrl?: string | null
-    }
+    },
+    actor = 'human'
   ): Task {
     const task = this.requireTask(ref)
     const fields: string[] = []
@@ -553,7 +554,7 @@ export class BoardStore {
       }
       this.recordActivity({
         kind: 'task.updated',
-        actor: 'human',
+        actor,
         projectId: task.projectId,
         taskId: task.id,
         payload: { fields: Object.keys(patch) }
@@ -567,7 +568,8 @@ export class BoardStore {
     status: TaskStatus,
     position?: number,
     afterId?: string,
-    beforeId?: string
+    beforeId?: string,
+    actor = 'human'
   ): { task: Task; from: TaskStatus } {
     const task = this.requireTask(ref)
     const from = task.status
@@ -632,7 +634,7 @@ export class BoardStore {
         .run(status, nextPosition, now(), task.id)
       this.recordActivity({
         kind: 'task.moved',
-        actor: 'human',
+        actor,
         projectId: task.projectId,
         taskId: task.id,
         payload: { from, to: status }

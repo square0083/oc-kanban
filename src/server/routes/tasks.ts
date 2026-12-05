@@ -49,8 +49,8 @@ export function registerTaskRoutes(app: Hono, deps: AppDeps): void {
   })
 
   app.patch('/api/tasks/:ref', async (c) => {
-    const input = await readJson(c, taskPatchSchema)
-    const task = deps.store.updateTask(c.req.param('ref'), input)
+    const { actor, ...input } = await readJson(c, taskPatchSchema)
+    const task = deps.store.updateTask(c.req.param('ref'), input, actor)
     deps.bus.publish({ type: 'task.updated', task })
     return ok(c, task)
   })
@@ -62,7 +62,8 @@ export function registerTaskRoutes(app: Hono, deps: AppDeps): void {
       input.status,
       input.position,
       input.afterId,
-      input.beforeId
+      input.beforeId,
+      input.actor
     )
     deps.bus.publish({
       type: 'task.moved',
@@ -72,11 +73,7 @@ export function registerTaskRoutes(app: Hono, deps: AppDeps): void {
       position: task.position
     })
     if (task.status === 'review' || task.status === 'done') {
-      const completed = deps.store.completeActiveRunForTask(
-        task.id,
-        'agent',
-        `agent moved task to ${task.status}`
-      )
+      const completed = deps.store.completeActiveRunForTask(task.id, 'agent')
       if (completed) {
         deps.bus.publish({ type: 'run.updated', run: completed })
         deps.store.recordActivity({

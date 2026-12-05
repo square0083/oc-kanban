@@ -53,14 +53,16 @@ export const taskPatchSchema = z.object({
   attention: z.boolean().optional(),
   unverified: z.boolean().optional(),
   assigneeKind: z.enum(['human', 'agent']).nullish(),
-  assigneeRef: z.string().max(200).nullish()
+  assigneeRef: z.string().max(200).nullish(),
+  actor: z.enum(['human', 'agent', 'system']).default('human')
 })
 
 export const taskMoveSchema = z.object({
   status: z.enum(TASK_STATUSES),
   position: z.number().finite().optional(),
   afterId: z.string().optional(),
-  beforeId: z.string().optional()
+  beforeId: z.string().optional(),
+  actor: z.enum(['human', 'agent', 'system']).default('human')
 })
 
 export const commentSchema = z.object({

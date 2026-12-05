@@ -217,9 +217,9 @@ node scripts/verify.ts all
 
 Last recorded run on Node v26.13.1:
 
-- `tests/*.test.ts`: **69/69 pass** in ~3 s
+- `tests/*.test.ts`: **70/70 pass** in ~3 s
 - `node scripts/verify.ts all`: **29/29 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
-- `pnpm test` (69 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
+- `pnpm test` (70 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
 - `pnpm typecheck`, `pnpm lint` (eslint) and `pnpm format:check` (prettier) are clean — see [acceptance/M5/quality.txt](acceptance/M5/quality.txt).
 - `pnpm soak` runs a short load/soak check with the fake adapter; set `SOAK_MINUTES=1440` for the 24 h acceptance run.
 
@@ -240,7 +240,7 @@ Last recorded run on Node v26.13.1:
 | S13      | GitHub webhooks are idempotent and do not loop                               | `acceptance/M4/verify.txt`                              |
 | S14      | Auth rejects missing/invalid tokens and non-loopback binds                   | `acceptance/M0/verify.txt`, `M5`                        |
 
-M0 also covers health, per-project `KEY-1`, project sync, schema migrations (up/down) and doctor. M2 additionally verifies that the MCP server lists the required tools **and creates a card through `board_create_task`**. M3 additionally covers crash recovery during `dispatching` and a snapshot test against JSON captured from a real Orca run. M4 additionally verifies GitHub HMAC enforcement, PR backlinks and issue close/reopen sync. M5 additionally verifies the CLI help output and that `doctor` still reports the environment when the board is down. Real MCP clients (Claude Code and Codex) are recorded in [acceptance/M2/mcp-clients.md](acceptance/M2/mcp-clients.md), and a real Orca L3 smoke run (worktree create + agent launch + `board open` tab) is recorded in [acceptance/L3-real-orca.md](acceptance/L3-real-orca.md). See [acceptance/README.md](acceptance/README.md) for the full matrix and quantitative targets.
+M0 also covers health, per-project `KEY-1`, project sync, schema migrations (up/down) and doctor. M2 additionally verifies that the MCP server lists the required tools **and creates a card through `board_create_task`**. M3 additionally covers crash recovery during `dispatching` and a snapshot test against JSON captured from a real Orca run. M4 additionally verifies GitHub HMAC enforcement, PR backlinks and issue close/reopen sync. M5 additionally verifies the CLI help output and that `doctor` still reports the environment when the board is down. Real MCP clients (Claude Code and Codex) are recorded in [acceptance/M2/mcp-clients.md](acceptance/M2/mcp-clients.md), a real Orca L3 smoke run (worktree create + agent launch + `board open` tab) is recorded in [acceptance/L3-real-orca.md](acceptance/L3-real-orca.md), and a real OpenCode agent completing a task through the MCP callback is recorded in [acceptance/L4-agent-e2e.md](acceptance/L4-agent-e2e.md). See [acceptance/README.md](acceptance/README.md) for the full matrix and quantitative targets.
 
 ## Known issues and risks
 

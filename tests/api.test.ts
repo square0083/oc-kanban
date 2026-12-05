@@ -123,6 +123,49 @@ test('project create/list, task create/list/move and comment work over HTTP', ()
     assert.equal(detail.body.data.comments[0]?.authorRef, 'tester')
   }))
 
+test('move and update attribute activity to the requested actor', () =>
+  withHarness(async (h) => {
+    await createProject(h, { autoDispatch: false })
+    const task = await createTask(h, 'PAY')
+
+    const moved = await h.api<Envelope<Task>>('POST', `/api/tasks/${task.key}/move`, {
+      status: 'doing',
+      actor: 'agent'
+    })
+    assert.equal(moved.status, 200)
+
+    const patched = await h.api<Envelope<Task>>('PATCH', `/api/tasks/${task.key}`, {
+      attention: true,
+      actor: 'agent'
+    })
+    assert.equal(patched.status, 200)
+
+    const humanMove = await h.api<Envelope<Task>>('POST', `/api/tasks/${task.key}/move`, {
+      status: 'review'
+    })
+    assert.equal(humanMove.status, 200)
+
+    const detail = await h.api<Envelope<TaskWithDetail>>('GET', `/api/tasks/${task.key}`)
+    const movedToDoing = detail.body.data.activities.find(
+      (activity) =>
+        activity.kind === 'task.moved' && (activity.payload as { to?: string }).to === 'doing'
+    )
+    assert.equal(movedToDoing?.actor, 'agent')
+
+    const flagged = detail.body.data.activities.find(
+      (activity) =>
+        activity.kind === 'task.updated' &&
+        (activity.payload as { fields?: string[] }).fields?.includes('attention')
+    )
+    assert.equal(flagged?.actor, 'agent')
+
+    const movedToReview = detail.body.data.activities.find(
+      (activity) =>
+        activity.kind === 'task.moved' && (activity.payload as { to?: string }).to === 'review'
+    )
+    assert.equal(movedToReview?.actor, 'human')
+  }))
+
 test('invalid task transitions return 409 invalid_transition', () =>
   withHarness(async (h) => {
     await createProject(h)
