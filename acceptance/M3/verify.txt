@@ -1,27 +1,29 @@
 
 orca-board verify — m3 — PASS
 
-  PASS  S3             115ms  moving to doing dispatches a worktree and agent within 30s
+  PASS  S3              83ms  moving to doing dispatches a worktree and agent within 30s
         worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 36ms
-  PASS  S4              82ms  agent callback completes the run with result_source=agent
-        run 01M92A7Y completed by agent
-  PASS  S5              79ms  poller falls back to review and marks the card unverified
+  PASS  S4              54ms  agent callback completes the run with result_source=agent
+        run 01M92ENN completed by agent
+  PASS  S5              41ms  poller falls back to review and marks the card unverified
         poll inferred review, unverified=true
-  PASS  S6              71ms  blocked agent raises attention and keeps polling
+  PASS  S6              36ms  blocked agent raises attention and keeps polling
         attention set, run still polling
-  PASS  S7              70ms  agent finishing without changes stays in doing with attention
+  PASS  S7              45ms  agent finishing without changes stays in doing with attention
         stayed in doing, attention raised
-  PASS  S8              96ms  repeated dispatch creates exactly one active run and one worktree
+  PASS  S8              83ms  repeated dispatch creates exactly one active run and one worktree
         one run, one worktree
-  PASS  S9             228ms  project concurrency caps running worktrees and queues the rest
+  PASS  S9             180ms  project concurrency caps running worktrees and queues the rest
         2 running, 1 queued
-  PASS  S11             26ms  unmapped project refuses dispatch with a repair hint
+  PASS  S11             17ms  unmapped project refuses dispatch with a repair hint
         dispatch rejected with project_unmapped
-  PASS  S12            100ms  restart keeps runs and resumes polling without duplicates
+  PASS  S12             60ms  restart keeps runs and resumes polling without duplicates
         run persisted, polling resumed, no duplicate
-  PASS  m3.recovery     59ms  crash during dispatching is requeued, known workspaces resume polling
+  PASS  m3.recovery     38ms  crash during dispatching is requeued, known workspaces resume polling
         requeued without duplicate, known workspace resumed
-  PASS  m3.adapter-snapshot     3ms  the Orca CLI adapter still parses the captured real JSON payloads
+  PASS  m3.adopt-orphan    47ms  a worktree Orca created before a crash is adopted instead of dispatched twice
+        adopted ADO-1-orphan-worktree without a second dispatch
+  PASS  m3.adapter-snapshot     2ms  the Orca CLI adapter still parses the captured real JSON payloads
         real CLI payload parsed
 
-  11/11 checks passed in 1324ms
+  12/12 checks passed in 921ms

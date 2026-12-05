@@ -229,9 +229,9 @@ node scripts/verify.ts all
 
 Last recorded run on Node v26.13.1:
 
-- `tests/*.test.ts`: **70/70 pass** in ~3 s
-- `node scripts/verify.ts all`: **29/29 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
-- `pnpm test` (70 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
+- `tests/*.test.ts`: **74/74 pass** in ~3 s
+- `node scripts/verify.ts all`: **30/30 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
+- `pnpm test` (74 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
 - `pnpm typecheck`, `pnpm lint` (eslint) and `pnpm format:check` (prettier) are clean — see [acceptance/M5/quality.txt](acceptance/M5/quality.txt).
 - `pnpm soak` runs a short load/soak check with the fake adapter; set `SOAK_MINUTES=1440` for the 24 h acceptance run.
 
@@ -263,7 +263,7 @@ These are observations from running the repository, not acceptance failures.
 3. **Polling fallback uses a local git heuristic.** On a non-local `orcaHostId` the poller cannot inspect the worktree, so it assumes changes exist and marks the card `unverified` for human review instead of risking a false "no changes".
 4. **Webhook HMAC is optional.** Set `ORCA_BOARD_WEBHOOK_SECRET` in real deployments; without it any process that can reach loopback can post issues. The signed path is covered by `m4.hmac`.
 5. **Playwright needs browser dependencies.** The E2E suite passes on this machine with a manually provided Chromium library set; a normal machine needs `pnpm exec playwright install --with-deps chromium`.
-6. **Crash recovery may requeue a dispatch that already created a worktree.** If the process dies after Orca creates the worktree but before the run row records `workspace_id`, restart requeues the run. Repeating the same worktree name is rejected by Orca, so the retry fails with `attention=true` rather than silently duplicating work; the operator removes the orphan worktree and re-dispatches. If the workspace id was recorded, the run resumes polling.
+6. **Crash recovery adopts an orphaned worktree instead of duplicating it.** If the process dies after Orca creates the worktree but before the run row records `workspace_id`, restart requeues the run. Before dispatching again, the board looks for a worktree with the run's deterministic name (`KEY-SEQ-slug`) and adopts it, so polling continues on the existing checkout instead of asking Orca for a second worktree with the same name (which Orca rejects, leaving the run failed with `attention=true`). Adoption only matches worktrees of the same repository; a worktree recorded under a different name still needs an operator to clean it up.
 
 ## Security notes
 

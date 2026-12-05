@@ -4,6 +4,7 @@ import { ensureConfig, localBaseUrl, portFilePath, type BoardConfig } from './co
 import { openStore, type BoardStore } from './db.ts'
 import { EventBus } from './events.ts'
 import { createOrcaAdapter } from './adapters/index.ts'
+import { adoptOrphanWorkspaces } from './jobs/recovery.ts'
 import { Dispatcher } from './jobs/dispatcher.ts'
 import { Poller, type ChangeChecker } from './jobs/poller.ts'
 import { Jobs } from './jobs/index.ts'
@@ -55,8 +56,9 @@ export async function startServer(options: StartOptions = {}): Promise<RunningSe
   }
   const store = openStore(config.dbPath)
   const bus = new EventBus()
+  const adapter = createOrcaAdapter({ cli: config.orcaCli, fake: options.fake })
   const recovered = store.recoverInterruptedRuns()
-  for (const run of recovered) {
+  for (const { run } of recovered) {
     bus.publish({ type: 'run.updated', run })
     bus.publish({
       type: 'notification',
@@ -65,7 +67,16 @@ export async function startServer(options: StartOptions = {}): Promise<RunningSe
       body: `run ${run.id.slice(0, 8)} is now ${run.state} after restart`
     })
   }
-  const adapter = createOrcaAdapter({ cli: config.orcaCli, fake: options.fake })
+  // A crash between "Orca created the worktree" and "the board recorded it"
+  // leaves a worktree nobody knows about. Adopt it instead of dispatching a
+  // second time, which Orca would refuse because the name is taken.
+  await adoptOrphanWorkspaces({
+    store,
+    adapter,
+    bus,
+    runs: recovered.filter((item) => item.action === 'requeued').map((item) => item.run),
+    pollRunningMs: config.pollRunningMs
+  })
   const dispatcher = new Dispatcher({
     store,
     adapter,

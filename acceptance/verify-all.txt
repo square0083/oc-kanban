@@ -1,63 +1,65 @@
 
 orca-board verify — all — PASS
 
-  PASS  health          61ms  healthz reports the board
+  PASS  health          23ms  healthz reports the board
         healthz ok
-  PASS  m0.keys        111ms  two projects get independent KEY-1 ids and can move cards
+  PASS  m0.keys         73ms  two projects get independent KEY-1 ids and can move cards
         PAY-1 and API-1 created, PAY-1 moved
-  PASS  m0.sync         25ms  project sync maps the repo from orca repo list
+  PASS  m0.sync         14ms  project sync maps the repo from orca repo list
         mapped to fake-repo
-  PASS  m0.migrations    37ms  schema migrations roll down and up again on a scratch database
+  PASS  m0.migrations    28ms  schema migrations roll down and up again on a scratch database
         schema v2, rolled back and upgraded again
-  PASS  m0.doctor        7ms  doctor reports the local environment
+  PASS  m0.doctor        5ms  doctor reports the local environment
         6 checks
-  PASS  S14             17ms  auth rejects missing tokens and non-loopback binds
+  PASS  S14             13ms  auth rejects missing tokens and non-loopback binds
         401 without a valid token, non-loopback bind rejected
   PASS  S1              20ms  agent creates a card that is immediately visible with KEY-1
         AGT-1 visible in 7ms
-  PASS  S2              34ms  human move is visible to a second client in under 1s
-        second client saw todo in 10ms
-  PASS  S10             45ms  projects stay isolated while the aggregate view includes both
+  PASS  S2              24ms  human move is visible to a second client in under 1s
+        second client saw todo in 7ms
+  PASS  S10             24ms  projects stay isolated while the aggregate view includes both
         AAA-1 and BBB-1 isolated, aggregate has both
-  PASS  S4              95ms  agent callback completes the run with result_source=agent
-        run 01M92A83 completed by agent
-  PASS  m2.mcp-tools   327ms  MCP server lists the board tools over stdio
+  PASS  S4              44ms  agent callback completes the run with result_source=agent
+        run 01M92ENP completed by agent
+  PASS  m2.mcp-tools   215ms  MCP server lists the board tools over stdio
         9 tools
-  PASS  m2.mcp-call    432ms  MCP board_create_task creates a card with a KEY-1 id
+  PASS  m2.mcp-call    281ms  MCP board_create_task creates a card with a KEY-1 id
         board_create_task created MCP-1
-  PASS  S3              67ms  moving to doing dispatches a worktree and agent within 30s
-        worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 33ms
-  PASS  S5              68ms  poller falls back to review and marks the card unverified
+  PASS  S3              28ms  moving to doing dispatches a worktree and agent within 30s
+        worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 16ms
+  PASS  S5              35ms  poller falls back to review and marks the card unverified
         poll inferred review, unverified=true
-  PASS  S6              56ms  blocked agent raises attention and keeps polling
+  PASS  S6              36ms  blocked agent raises attention and keeps polling
         attention set, run still polling
-  PASS  S7              69ms  agent finishing without changes stays in doing with attention
+  PASS  S7              39ms  agent finishing without changes stays in doing with attention
         stayed in doing, attention raised
-  PASS  S8              99ms  repeated dispatch creates exactly one active run and one worktree
+  PASS  S8              91ms  repeated dispatch creates exactly one active run and one worktree
         one run, one worktree
-  PASS  S9             212ms  project concurrency caps running worktrees and queues the rest
+  PASS  S9             173ms  project concurrency caps running worktrees and queues the rest
         2 running, 1 queued
-  PASS  S11             47ms  unmapped project refuses dispatch with a repair hint
+  PASS  S11             14ms  unmapped project refuses dispatch with a repair hint
         dispatch rejected with project_unmapped
-  PASS  S12            153ms  restart keeps runs and resumes polling without duplicates
+  PASS  S12             77ms  restart keeps runs and resumes polling without duplicates
         run persisted, polling resumed, no duplicate
-  PASS  m3.recovery     88ms  crash during dispatching is requeued, known workspaces resume polling
+  PASS  m3.recovery     43ms  crash during dispatching is requeued, known workspaces resume polling
         requeued without duplicate, known workspace resumed
-  PASS  m3.adapter-snapshot     2ms  the Orca CLI adapter still parses the captured real JSON payloads
+  PASS  m3.adopt-orphan    42ms  a worktree Orca created before a crash is adopted instead of dispatched twice
+        adopted ADO-1-orphan-worktree without a second dispatch
+  PASS  m3.adapter-snapshot     1ms  the Orca CLI adapter still parses the captured real JSON payloads
         real CLI payload parsed
-  PASS  S13             89ms  GitHub webhooks are idempotent and do not loop
+  PASS  S13             62ms  GitHub webhooks are idempotent and do not loop
         one task, no loop
-  PASS  m4.hmac         51ms  GitHub webhook HMAC signature is enforced
+  PASS  m4.hmac         38ms  GitHub webhook HMAC signature is enforced
         403 without signature, 202 with a valid HMAC
-  PASS  m4.pr-link      35ms  a PR found in the worktree is linked back to the task
+  PASS  m4.pr-link      34ms  a PR found in the worktree is linked back to the task
         PR url stored on the task
-  PASS  m4.issue-sync    23ms  moving a linked GitHub issue to done closes the issue without a webhook loop
+  PASS  m4.issue-sync    21ms  moving a linked GitHub issue to done closes the issue without a webhook loop
         gh issue close then reopen, no loop
-  PASS  S14              5ms  auth rejects missing tokens and non-loopback binds
+  PASS  S14              4ms  auth rejects missing tokens and non-loopback binds
         401 without a valid token, non-loopback bind rejected
-  PASS  m5.cli         195ms  CLI help and config commands are wired
+  PASS  m5.cli         124ms  CLI help and config commands are wired
         CLI help ok
-  PASS  m5.doctor-offline   545ms  doctor still reports the environment when the board is not running
+  PASS  m5.doctor-offline   255ms  doctor still reports the environment when the board is not running
         offline report produced
 
-  29/29 checks passed in 3978ms
+  30/30 checks passed in 2462ms

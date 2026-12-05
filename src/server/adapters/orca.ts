@@ -194,6 +194,19 @@ export class OrcaCliAdapter implements OrcaAdapter {
     }))
   }
 
+  async listWorkspaces(environment?: string | null): Promise<OrcaWorkspace[]> {
+    const result = await this.runJson(['worktree', 'list'], environment)
+    const worktrees = (result.worktrees as Array<Record<string, unknown>> | undefined) ?? []
+    return worktrees.map((worktree) => ({
+      id: String(worktree.id ?? ''),
+      repoId: String(worktree.repoId ?? ''),
+      path: String(worktree.path ?? ''),
+      branch: worktree.branch == null ? null : normalizeBranch(String(worktree.branch)),
+      hostId: worktree.hostId == null ? null : String(worktree.hostId),
+      displayName: worktree.displayName == null ? null : String(worktree.displayName)
+    }))
+  }
+
   async showWorkspace(
     selector: string,
     environment?: string | null

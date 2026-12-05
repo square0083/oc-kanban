@@ -105,12 +105,13 @@ Restore by stopping the server, replacing `board.db` (and removing stale `-wal`/
 The database is the source of truth; a restart does not lose cards or run history.
 
 1. `node dist/cli.js start`
-2. Startup reconciles interrupted runs: a `dispatching` run with a recorded `workspace_id` becomes `running` and resumes polling; one without a workspace goes back to `queued` so the dispatcher retries it. A retry uses the same worktree name, so Orca rejects a duplicate instead of creating a second one.
-3. The poller resumes `running` and `blocked` runs whose `next_poll_at` is due (or has no value).
-4. A run whose agent disappeared is marked `lost` and the task gets `attention=true` after roughly 120 seconds of not being visible.
-5. A run that exceeds `ORCA_BOARD_MAX_RUN_MINUTES` is marked `failed` and the task gets `attention=true`.
+2. Startup reconciles interrupted runs: a `dispatching` run with a recorded `workspace_id` becomes `running` and resumes polling; one without a workspace goes back to `queued` so the dispatcher retries it.
+3. Before that retry, the board looks for a worktree that Orca created under the run's deterministic name (`KEY-SEQ-slug`). If it finds one, it adopts it: the run becomes `running` with that `workspace_id`, and polling continues on the existing worktree instead of asking Orca for a second one with the same name.
+4. The poller resumes `running` and `blocked` runs whose `next_poll_at` is due (or has no value).
+5. A run whose agent disappeared is marked `lost` and the task gets `attention=true` after roughly 120 seconds of not being visible.
+6. A run that exceeds `ORCA_BOARD_MAX_RUN_MINUTES` is marked `failed` and the task gets `attention=true`.
 
-If the retry fails because an orphan worktree already exists, remove that worktree (next section), cancel the failed run, then dispatch again. The task is flagged `attention=true`; no work is silently lost.
+If no matching worktree exists, the run is dispatched normally. If a retry still fails because an orphan worktree exists under a different name, remove that worktree (next section), cancel the failed run, then dispatch again. The task is flagged `attention=true`; no work is silently lost.
 
 ## Unmapped repository
 

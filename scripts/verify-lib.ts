@@ -12,7 +12,7 @@ import { Jobs } from '../src/server/jobs/index.ts'
 import { linkPullRequest } from '../src/server/jobs/pr.ts'
 import { syncIssueState } from '../src/server/jobs/github-sync.ts'
 import { defaultConfig, type BoardConfig } from '../src/server/config.ts'
-import type { Run, Task } from '../src/core/types.ts'
+import type { Project, Run, Task } from '../src/core/types.ts'
 
 export interface HarnessOptions {
   dbPath?: string
@@ -780,9 +780,76 @@ const milestoneDefs: Record<string, MilestoneDef> = {
             workspaceId: running.workspaceId ?? 'known'
           })
           const again = h.store.recoverInterruptedRuns()
-          if (again[0]?.state !== 'running')
-            throw new Error(`known workspace recovered as ${again[0]?.state}`)
+          if (again[0]?.run.state !== 'running')
+            throw new Error(`known workspace recovered as ${again[0]?.run.state}`)
           return 'requeued without duplicate, known workspace resumed'
+        }
+      },
+      {
+        id: 'm3.adopt-orphan',
+        name: 'a worktree Orca created before a crash is adopted instead of dispatched twice',
+        run: async (h) => {
+          const { adoptOrphanWorkspaces } = await import('../src/server/jobs/recovery.ts')
+          const project = (await createProject(h, { key: 'ADO' })) as unknown as Project
+          const task = await createTask(h, 'ADO', { title: 'Orphan worktree', status: 'todo' })
+          h.store.setTaskStatusForSystem(task.id, 'doing', 'system', 'test setup')
+          const run = h.store.createRun(task.id, 'fake')
+          h.store.updateRun(run.id, { state: 'dispatching' })
+
+          // Orca created the worktree before the board crashed, but the board
+          // never recorded its id.
+          const expectedName = h.adapter.taskName(project, task)
+          h.adapter.addWorkspace({
+            path: `/tmp/orca-board-fake/${expectedName}`,
+            branch: expectedName,
+            repoId: project.orcaRepoId
+          })
+
+          const recovered = h.store.recoverInterruptedRuns()
+          const requeued = recovered
+            .filter((item) => item.action === 'requeued')
+            .map((item) => item.run)
+          const adopted = await adoptOrphanWorkspaces({
+            store: h.store,
+            adapter: h.adapter,
+            bus: h.bus,
+            runs: requeued,
+            pollRunningMs: 10
+          })
+          if (adopted.length !== 1) throw new Error(`adopted=${adopted.length}`)
+          const after = h.store.getRun(run.id)
+          if (after?.state !== 'running') throw new Error(`run state=${after?.state}`)
+          if (after.workspaceId !== `fake-repo::/tmp/orca-board-fake/${expectedName}`) {
+            throw new Error(`workspace=${after.workspaceId}`)
+          }
+          if (after.worktreePath !== `/tmp/orca-board-fake/${expectedName}`) {
+            throw new Error(`path=${after.worktreePath}`)
+          }
+          if (h.adapter.createCalls.length !== 0) {
+            throw new Error(`create calls=${h.adapter.createCalls.length}`)
+          }
+
+          // A run without a matching worktree keeps waiting in the queue.
+          const lonely = await createTask(h, 'ADO', { title: 'No worktree', status: 'todo' })
+          h.store.setTaskStatusForSystem(lonely.id, 'doing', 'system', 'test setup')
+          const lonelyRun = h.store.createRun(lonely.id, 'fake')
+          h.store.updateRun(lonelyRun.id, { state: 'dispatching' })
+          const lonelyRecovered = h.store.recoverInterruptedRuns()
+          const lonelyRequeued = lonelyRecovered
+            .filter((item) => item.action === 'requeued')
+            .map((item) => item.run)
+          const lonelyAdopted = await adoptOrphanWorkspaces({
+            store: h.store,
+            adapter: h.adapter,
+            bus: h.bus,
+            runs: lonelyRequeued,
+            pollRunningMs: 10
+          })
+          if (lonelyAdopted.length !== 0) throw new Error(`adopted=${lonelyAdopted.length}`)
+          if (h.store.getRun(lonelyRun.id)?.state !== 'queued') {
+            throw new Error('run without a worktree left the queue')
+          }
+          return `adopted ${expectedName} without a second dispatch`
         }
       },
       {

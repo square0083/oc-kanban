@@ -20,6 +20,7 @@ export class FakeOrcaAdapter implements OrcaAdapter {
   readonly name = 'fake'
   repos: OrcaRepo[]
   agents = new Map<string, OrcaAgent>()
+  workspaces: OrcaWorkspace[] = []
   createCalls: Array<{ project: Project; task: Task; prompt: string }> = []
   openTabCalls: string[] = []
   failNextCreate: Error | null = null
@@ -32,6 +33,10 @@ export class FakeOrcaAdapter implements OrcaAdapter {
     this.repos = options.repos ?? []
     this.failNextCreate = options.failNextCreate ?? null
     this.delayMs = options.delayMs ?? 0
+  }
+
+  taskName(project: Project, task: Task): string {
+    return `${project.key}-${task.seq}-${slugify(task.title)}`
   }
 
   async listRepos(): Promise<OrcaRepo[]> {
@@ -51,7 +56,7 @@ export class FakeOrcaAdapter implements OrcaAdapter {
     }
     this.createCalls.push(input)
     this.seq += 1
-    const name = `${input.project.key}-${input.task.seq}-${slugify(input.task.title)}`
+    const name = this.taskName(input.project, input.task)
     const worktreePath = `/tmp/orca-board-fake/${name}-${this.seq}`
     const workspaceId = `fake-repo::${worktreePath}`
     const agentHandle = `agent-${newId()}`
@@ -66,6 +71,14 @@ export class FakeOrcaAdapter implements OrcaAdapter {
       paneKey: null,
       title: formatTaskKey(input.project.key, input.task.seq)
     })
+    this.workspaces.push({
+      id: workspaceId,
+      repoId: 'fake-repo',
+      path: worktreePath,
+      branch: `board/${name}`,
+      hostId: 'local',
+      displayName: name
+    })
     return {
       workspaceId,
       worktreePath,
@@ -77,6 +90,29 @@ export class FakeOrcaAdapter implements OrcaAdapter {
 
   async listAgents(): Promise<OrcaAgent[]> {
     return [...this.agents.values()]
+  }
+
+  async listWorkspaces(): Promise<OrcaWorkspace[]> {
+    return [...this.workspaces]
+  }
+
+  /** Registers a workspace that already exists in Orca, e.g. an orphan of a crashed dispatch. */
+  addWorkspace(workspace: {
+    path: string
+    branch?: string | null
+    repoId?: string | null
+    displayName?: string | null
+  }): OrcaWorkspace {
+    const entry: OrcaWorkspace = {
+      id: `${workspace.repoId ?? 'fake-repo'}::${workspace.path}`,
+      repoId: workspace.repoId ?? 'fake-repo',
+      path: workspace.path,
+      branch: workspace.branch ?? null,
+      hostId: 'local',
+      displayName: workspace.displayName ?? null
+    }
+    this.workspaces.push(entry)
+    return entry
   }
 
   async showWorkspace(selector: string): Promise<OrcaWorkspace | null> {

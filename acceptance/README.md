@@ -8,7 +8,7 @@ This directory records the milestone acceptance runs for Orca Board. Every `veri
 pnpm install
 pnpm build
 node --test --test-reporter=spec tests/*.test.ts   # 70 tests
-node scripts/verify.ts all                          # 29 checks
+node scripts/verify.ts all                          # 30 checks
 # or one milestone at a time:
 node scripts/verify.ts m0
 node scripts/verify.ts m1
@@ -27,14 +27,14 @@ The verify harness starts the real Hono app against a temporary SQLite database 
 | [M0](M0/README.md)    | Boot, per-project keys, move, sync, migrations, doctor, auth              | 6      | PASS 6/6   | [verify.txt](M0/verify.txt)          |
 | [M1](M1/README.md)    | Board visibility and project isolation (S1, S2, S10)                      | 3      | PASS 3/3   | [verify.txt](M1/verify.txt)          |
 | [M2](M2/README.md)    | Agent callback and MCP tool surface (S1, S4, MCP list + call)             | 4      | PASS 4/4   | [verify.txt](M2/verify.txt)          |
-| [M3](M3/README.md)    | Dispatch, polling, concurrency, restart, crash recovery (S3-S9, S11, S12) | 11     | PASS 11/11 | [verify.txt](M3/verify.txt)          |
+| [M3](M3/README.md)    | Dispatch, polling, concurrency, restart, crash recovery (S3-S9, S11, S12) | 12     | PASS 12/12 | [verify.txt](M3/verify.txt)          |
 | [M4](M4/README.md)    | GitHub webhook idempotency, HMAC, PR backlink, issue sync (S13)           | 4      | PASS 4/4   | [verify.txt](M4/verify.txt)          |
 | [M5](M5/README.md)    | Auth/loopback, CLI and offline doctor (S14, CLI help)                     | 3      | PASS 3/3   | [verify.txt](M5/verify.txt)          |
 | [WEB](WEB/README.md)  | Playwright suite: acceptance scenarios S1-S14 in a real browser           | 21     | PASS 21/21 | [playwright.txt](WEB/playwright.txt) |
 | [L4](L4-agent-e2e.md) | Real Orca worktree + real OpenCode agent + MCP callback                   | -      | PASS       | [L4-agent-e2e.md](L4-agent-e2e.md)   |
-| all                   | Every scenario plus milestone extras                                      | 29     | PASS 29/29 | [verify-all.txt](verify-all.txt)     |
+| all                   | Every scenario plus milestone extras                                      | 30     | PASS 30/30 | [verify-all.txt](verify-all.txt)     |
 
-Raw all-milestone result: `29/29 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real agent + MCP callback: [L4-agent-e2e.md](L4-agent-e2e.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
+Raw all-milestone result: `30/30 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real agent + MCP callback: [L4-agent-e2e.md](L4-agent-e2e.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
 
 ## Scenario matrix
 
@@ -57,15 +57,15 @@ Raw all-milestone result: `29/29 checks passed` (Node v26.13.1). Real Orca L3 sm
 
 ## Quantitative targets
 
-| Target                  | Threshold   | Evidence                                                                                  | Caveat                                                                                                                           |
-| ----------------------- | ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| Card -> UI              | <= 1 s      | S1: 34 ms (all run), 18 ms (M1)                                                           | HTTP + SQLite with fake adapter; no browser render measured                                                                      |
-| Dispatch -> agent       | <= 30 s     | S3: 40 ms (all run), 36 ms (M3)                                                           | Fake adapter creates the worktree immediately                                                                                    |
-| Callback -> UI          | <= 1 s      | S2: 31 ms; S4: 64 ms                                                                      | Measured as API round-trip on loopback                                                                                           |
-| Poll convergence        | <= 2 cycles | S5, S6, S12 each converge on one `poller.tick()`                                          | Runs are forced due (`nextPollAt=0`); production interval defaults to 4 s (`Jobs.start`) / 10 s running poll                     |
-| Duplicate dispatch      | zero        | S8; `tests/api.test.ts` duplicate dispatch; `tests/leases.test.ts` cross-connection lease | Fake adapter counts `createWorkspace` calls                                                                                      |
-| Lost runs after restart | zero        | S12 + `m3.recovery`                                                                       | `dispatching` runs are reconciled on startup; a retry may hit an orphan worktree name and raise attention instead of duplicating |
-| Duplicate poll leases   | zero        | `pnpm soak`                                                                               | Short acceptance soak only; run `SOAK_MINUTES=1440` for the full 24 h gate                                                       |
+| Target                  | Threshold   | Evidence                                                                                  | Caveat                                                                                                                                 |
+| ----------------------- | ----------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Card -> UI              | <= 1 s      | S1: 34 ms (all run), 18 ms (M1)                                                           | HTTP + SQLite with fake adapter; no browser render measured                                                                            |
+| Dispatch -> agent       | <= 30 s     | S3: 40 ms (all run), 36 ms (M3)                                                           | Fake adapter creates the worktree immediately                                                                                          |
+| Callback -> UI          | <= 1 s      | S2: 31 ms; S4: 64 ms                                                                      | Measured as API round-trip on loopback                                                                                                 |
+| Poll convergence        | <= 2 cycles | S5, S6, S12 each converge on one `poller.tick()`                                          | Runs are forced due (`nextPollAt=0`); production interval defaults to 4 s (`Jobs.start`) / 10 s running poll                           |
+| Duplicate dispatch      | zero        | S8; `tests/api.test.ts` duplicate dispatch; `tests/leases.test.ts` cross-connection lease | Fake adapter counts `createWorkspace` calls                                                                                            |
+| Lost runs after restart | zero        | S12 + `m3.recovery` + `m3.adopt-orphan`                                                   | `dispatching` runs are reconciled on startup; a worktree Orca created before the crash is adopted instead of dispatching a second time |
+| Duplicate poll leases   | zero        | `pnpm soak`                                                                               | Short acceptance soak only; run `SOAK_MINUTES=1440` for the full 24 h gate                                                             |
 
 All timings come from the recorded run on this machine; they are evidence that the thresholds are comfortably met, not a performance guarantee.
 
@@ -78,7 +78,7 @@ All timings come from the recorded run on this machine; they are evidence that t
 - `tests/api.test.ts` - auth `401`, project/task create/list/move, invalid transition `409`, comments, cwd inference, dispatch idempotency, unmapped dispatch, sync, cancel, GitHub webhook idempotency, malformed JSON.
 - `tests/leases.test.ts` - `listRunsDue` + `acquirePollLease` across two SQLite connections; terminal/queued runs are not due.
 
-Last recorded result: **70/70 passing** in ~2 s. Raw output: [`tests.txt`](tests.txt).
+Last recorded result: **74/74 passing** in ~2 s. Raw output: [`tests.txt`](tests.txt).
 
 ## Overall known issues and risks
 
@@ -89,4 +89,4 @@ See [the README section](../README.md#known-issues-and-risks) for details. Summa
 - The poller's change check is local-git based; remote workspaces are marked `unverified`.
 - Webhook HMAC is optional (`ORCA_BOARD_WEBHOOK_SECRET`); the signed path is tested.
 - Playwright needs system Chromium dependencies on a minimal machine.
-- A crash between worktree creation and recording `workspace_id` can leave an orphan worktree; retry fails loudly and sets `attention` instead of duplicating.
+- A crash between worktree creation and recording `workspace_id` leaves a worktree the board adopts on restart (matched by its `KEY-SEQ-slug` name); a worktree under a different name still needs manual cleanup.

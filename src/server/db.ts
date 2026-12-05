@@ -26,6 +26,12 @@ import {
 
 type Row = Record<string, unknown>
 
+/** A run that a restart reconciled, with the action that was taken. */
+export interface RecoveredRun {
+  run: Run
+  action: 'resumed' | 'requeued'
+}
+
 function now(): number {
   return Date.now()
 }
@@ -849,31 +855,36 @@ export class BoardStore {
    * `dispatching` has no owner anymore: if Orca already produced a workspace we
    * resume polling, otherwise the run goes back to the queue. This keeps the
    * single-server restart guarantee (S12) without losing work.
+   *
+   * The returned `action` tells the caller which runs were requeued, so it can
+   * look for a worktree Orca created before the crash and adopt it.
    */
-  recoverInterruptedRuns(nowMs = Date.now()): Run[] {
+  recoverInterruptedRuns(nowMs = Date.now()): RecoveredRun[] {
     const rows = this.db.prepare(`SELECT * FROM runs WHERE state = 'dispatching'`).all() as Row[]
-    const recovered: Run[] = []
+    const recovered: RecoveredRun[] = []
     for (const row of rows) {
       const run = mapRun(row)
       if (run.workspaceId) {
-        recovered.push(
-          this.updateRun(run.id, {
+        recovered.push({
+          action: 'resumed',
+          run: this.updateRun(run.id, {
             state: 'running',
             startedAt: run.startedAt ?? nowMs,
             lastSignalAt: nowMs,
             nextPollAt: nowMs + 5_000,
             lastPollError: 'recovered after restart with a known workspace'
           })
-        )
+        })
       } else {
-        recovered.push(
-          this.updateRun(run.id, {
+        recovered.push({
+          action: 'requeued',
+          run: this.updateRun(run.id, {
             state: 'queued',
             nextPollAt: null,
             pollLeaseUntil: null,
             lastPollError: 'requeued after restart before dispatch completed'
           })
-        )
+        })
       }
     }
     return recovered

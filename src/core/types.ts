@@ -177,9 +177,15 @@ export interface OrcaAdapter {
   listRepos(environment?: string | null): Promise<OrcaRepo[]>
   createWorkspace(input: { project: Project; task: Task; prompt: string }): Promise<DispatchResult>
   listAgents(environment?: string | null): Promise<OrcaAgent[]>
+  listWorkspaces(environment?: string | null): Promise<OrcaWorkspace[]>
   showWorkspace(selector: string, environment?: string | null): Promise<OrcaWorkspace | null>
   removeWorkspace(selector: string, environment?: string | null): Promise<void>
   openTab(url: string, worktreeSelector?: string): Promise<void>
+  /**
+   * The deterministic worktree name used for a task. The board needs it to
+   * find a worktree that Orca created before a crash.
+   */
+  taskName(project: Project, task: Task): string
 }
 
 export type BoardEvent =
