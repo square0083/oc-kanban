@@ -16,6 +16,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import type { FakeOrcaAdapter } from '../../src/server/adapters/fake-orca.ts'
 
 const here = path.dirname(fileURLToPath(import.meta.url))
 const stateFile = process.env.ORCA_E2E_STATE_FILE ?? path.join(here, '.state.json')
@@ -29,7 +30,6 @@ process.env.ORCA_BOARD_POLL_BLOCKED_MS ??= '500'
 const home = process.env.ORCA_BOARD_HOME
 
 const { startServer } = await import('../../src/server/main.ts')
-const { FakeOrcaAdapter } = await import('../../src/server/adapters/fake-orca.ts')
 
 /** Whether the poller should believe the agent changed something. */
 let changesDetected = true
