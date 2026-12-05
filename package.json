@@ -3,6 +3,17 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Multi-project task board with MCP tools and Orca ADE integration",
+  "author": "Lei Liang <square0083@gmail.com>",
+  "license": "MIT",
+  "keywords": [
+    "ai",
+    "agent",
+    "kanban",
+    "local-first",
+    "mcp",
+    "orca",
+    "task-board"
+  ],
   "bin": {
     "orca-board": "./dist/cli.js",
     "orca-board-mcp": "./dist/mcp.js"

@@ -289,3 +289,7 @@ These are observations from running the repository, not acceptance failures.
 | Tests or verify hang                      | They use temp databases and loopback ports; make sure no stale process holds `ORCA_BOARD_HOME`, and re-run with `node --test ...`. |
 
 More operational detail: [docs/RUNBOOK.md](docs/RUNBOOK.md). API reference: [docs/API.md](docs/API.md). MCP reference: [docs/MCP.md](docs/MCP.md). Acceptance matrix: [acceptance/README.md](acceptance/README.md).
+
+## License
+
+MIT — see [LICENSE](LICENSE).
