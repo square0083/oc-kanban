@@ -1,0 +1,29 @@
+#!/usr/bin/env sh
+#
+# Commit message gate for orca-board.
+#
+# Requires Conventional Commits: <type>(<scope>): <summary>
+# Merge, revert, fixup and squash messages are allowed through untouched.
+
+set -eu
+
+message_file="$1"
+subject=$(sed -n '1p' "$message_file")
+
+case "$subject" in
+  Merge\ * | Revert\ * | fixup!* | squash!* | amend!*)
+    exit 0
+    ;;
+esac
+
+pattern='^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([^()]+\))?!?: .+'
+
+if ! printf '%s\n' "$subject" | grep -Eq "$pattern"; then
+  echo "commit-msg: message does not follow Conventional Commits." >&2
+  echo "  expected: <type>(<scope>): <summary>" >&2
+  echo "  got:      $subject" >&2
+  echo "  types:    feat fix docs style refactor perf test build ci chore revert" >&2
+  exit 1
+fi
+
+exit 0

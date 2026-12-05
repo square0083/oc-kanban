@@ -1,0 +1,41 @@
+#!/usr/bin/env sh
+#
+# Pre-commit gate for orca-board.
+#
+# Runs the same checks the AGENTS.md lists as mandatory before a commit:
+# typecheck, lint, format check, unit/integration tests and the acceptance
+# checks. Anything failing aborts the commit.
+#
+# Escape hatch: SKIP_HOOKS=1 git commit ... (only when you know what you skip).
+
+set -eu
+
+if [ "${SKIP_HOOKS:-}" = "1" ]; then
+  echo "pre-commit: skipped (SKIP_HOOKS=1)"
+  exit 0
+fi
+
+cd "$(git rev-parse --show-toplevel)"
+
+step() {
+  echo ""
+  echo "▸ $1"
+  shift
+  "$@"
+}
+
+step "typecheck" pnpm typecheck
+step "lint" pnpm lint
+step "format:check" pnpm format:check
+step "tests" pnpm test
+
+# The acceptance harness starts its own server on an ephemeral port, but the
+# offline doctor check expects nothing to answer on the board port. Point it at
+# a free port so a board running locally cannot make the check fail.
+PORT=$((30000 + ($$ % 20000)))
+echo ""
+echo "▸ acceptance checks (ORCA_BOARD_PORT=$PORT)"
+ORCA_BOARD_PORT="$PORT" node scripts/verify.ts all
+
+echo ""
+echo "pre-commit: all checks passed"

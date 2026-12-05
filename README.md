@@ -38,6 +38,18 @@ node dist/cli.js init
 node dist/cli.js start --open
 ```
 
+### Git hooks
+
+The repository ships `pre-commit` and `commit-msg` hooks in `.githooks/`. Install them once per clone:
+
+```bash
+pnpm hooks:install    # git config core.hooksPath .githooks
+```
+
+`pre-commit` runs the quality gates (typecheck, lint, format check, tests, acceptance checks) and
+`commit-msg` enforces Conventional Commits. Set `SKIP_HOOKS=1` to skip them deliberately.
+See [`AGENTS.md`](AGENTS.md) for the full working agreements.
+
 `init` creates `~/.orca-board/` (override with `ORCA_BOARD_HOME`) with:
 
 - `config.json` - host, port, token, database path, polling intervals; written with mode `0600`

@@ -26,6 +26,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
+    "hooks:install": "git config core.hooksPath .githooks",
     "test": "node --test --test-reporter=spec tests/*.test.ts",
     "test:e2e": "playwright test --config web/playwright.config.ts",
     "soak": "node --expose-gc scripts/soak.ts",
