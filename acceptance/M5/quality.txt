@@ -13,8 +13,8 @@ Checking formatting...
 All matched files use Prettier code style!
 
 ## pnpm test
-ℹ tests 84
-ℹ pass 84
+ℹ tests 89
+ℹ pass 89
 ℹ fail 0
 
 ## pnpm test:e2e (playwright)

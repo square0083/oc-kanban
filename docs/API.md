@@ -74,7 +74,7 @@ Public; no auth. Liveness probe.
 
 Auth required. Runs local checks and returns `ok: true` only when every required check passes. Non-required checks may fail without failing the report.
 
-Checks: `database`, `token` (length >= 16), `web` (built UI present), `orca-cli` (adapter can list repos), `projects` (all mapped).
+Checks: `database`, `schema`, `token` (length >= 16), `web` (built UI present), `orca-cli` (adapter can list repos), `projects` (all mapped), `webhook-secret` (a secret is configured when one is required).
 
 ```json
 {
@@ -354,6 +354,8 @@ Because `EventSource` cannot set an `Authorization` header, use `?token=<token>`
 ### `POST /api/webhooks/github`
 
 No bearer token. Accepts `X-GitHub-Event: issues` payloads. If a webhook secret is configured (`ORCA_BOARD_WEBHOOK_SECRET` or config `webhookSecret`), the request must carry a valid `X-Hub-Signature-256` HMAC of the raw body; otherwise `403 forbidden`.
+
+If the secret is required (`ORCA_BOARD_REQUIRE_WEBHOOK_SECRET=1`, config `requireWebhookSecret` or `orca-board config --require-webhook-secret`) and no secret is configured, **every** delivery is refused with `403 forbidden` and the message `GitHub webhooks are disabled: no webhook secret is configured`. The board keeps running; the endpoint simply stops accepting unsigned posts. The `webhook-secret` doctor check fails in that state, and the server posts a notification at startup.
 
 Matching:
 

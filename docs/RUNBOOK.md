@@ -44,22 +44,23 @@ node dist/cli.js stop
 
 `config.json` is created by `init` with a random 32-byte hex token and mode `0600`. Environment variables override connection-critical settings at load time:
 
-| Variable                        | Meaning                                                    |
-| ------------------------------- | ---------------------------------------------------------- |
-| `ORCA_BOARD_HOME`               | State directory (default `~/.orca-board`)                  |
-| `ORCA_BOARD_HOST`               | Bind host (default `127.0.0.1`)                            |
-| `ORCA_BOARD_PORT`               | Port (default `4317`)                                      |
-| `ORCA_BOARD_TOKEN`              | Bearer token                                               |
-| `ORCA_BOARD_DB`                 | SQLite path                                                |
-| `ORCA_BOARD_WEB`                | Built web directory                                        |
-| `ORCA_CLI` / `ORCA_CLI_COMMAND` | Orca executable (default `orca`)                           |
-| `ORCA_BOARD_WEBHOOK_SECRET`     | GitHub HMAC secret                                         |
-| `ORCA_BOARD_POLL_RUNNING_MS`    | Poll interval for running runs (default 10000)             |
-| `ORCA_BOARD_POLL_BLOCKED_MS`    | Poll interval for blocked/missing agents (default 30000)   |
-| `ORCA_BOARD_POLL_ERROR_MS`      | Backoff after a poll error (default 60000)                 |
-| `ORCA_BOARD_MAX_RUN_MINUTES`    | Timeout for a running run (default 60)                     |
-| `ORCA_BOARD_MAX_ACTIVE_RUNS`    | Board-wide cap on active runs per project (default: none)  |
-| `ORCA_BOARD_ALLOW_NON_LOOPBACK` | Set to `1` to permit a non-loopback bind (not recommended) |
+| Variable                            | Meaning                                                    |
+| ----------------------------------- | ---------------------------------------------------------- |
+| `ORCA_BOARD_HOME`                   | State directory (default `~/.orca-board`)                  |
+| `ORCA_BOARD_HOST`                   | Bind host (default `127.0.0.1`)                            |
+| `ORCA_BOARD_PORT`                   | Port (default `4317`)                                      |
+| `ORCA_BOARD_TOKEN`                  | Bearer token                                               |
+| `ORCA_BOARD_DB`                     | SQLite path                                                |
+| `ORCA_BOARD_WEB`                    | Built web directory                                        |
+| `ORCA_CLI` / `ORCA_CLI_COMMAND`     | Orca executable (default `orca`)                           |
+| `ORCA_BOARD_WEBHOOK_SECRET`         | GitHub HMAC secret                                         |
+| `ORCA_BOARD_REQUIRE_WEBHOOK_SECRET` | Refuse webhooks while no secret is set (default: off)      |
+| `ORCA_BOARD_POLL_RUNNING_MS`        | Poll interval for running runs (default 10000)             |
+| `ORCA_BOARD_POLL_BLOCKED_MS`        | Poll interval for blocked/missing agents (default 30000)   |
+| `ORCA_BOARD_POLL_ERROR_MS`          | Backoff after a poll error (default 60000)                 |
+| `ORCA_BOARD_MAX_RUN_MINUTES`        | Timeout for a running run (default 60)                     |
+| `ORCA_BOARD_MAX_ACTIVE_RUNS`        | Board-wide cap on active runs per project (default: none)  |
+| `ORCA_BOARD_ALLOW_NON_LOOPBACK`     | Set to `1` to permit a non-loopback bind (not recommended) |
 
 ## Logs
 
@@ -159,6 +160,29 @@ node dist/cli.js project limit PAY 4
 A limit comes from the project (`maxActiveRuns`) or, when the project sets none, from the board-wide default (`ORCA_BOARD_MAX_ACTIVE_RUNS` / `orca-board config --max-active-runs N`). A project limit always wins over the board-wide default. The board-wide default is read at startup, so change it with a restart.
 
 The soft limit is a different thing: `concurrency` caps how many agents run at the same time, and the runs above it wait in the queue. The hard cap refuses new work instead of queueing it.
+
+## Securing the GitHub webhook
+
+`POST /api/webhooks/github` is the only route that does not need the bearer token. With a secret configured, every delivery must carry a matching `X-Hub-Signature-256` HMAC; without one, the endpoint accepts unsigned posts, which means any local process that can reach the port can create cards.
+
+Turn the requirement on so the endpoint refuses to run unprotected:
+
+```bash
+# 1. Store the shared secret (the same value as the "Secret" in the GitHub
+#    webhook settings). It lands in config.json, which is written 0600.
+node dist/cli.js config --webhook-secret "<the shared secret>"
+
+# 2. Make the secret mandatory
+node dist/cli.js config --require-webhook-secret
+```
+
+From now on:
+
+- while no secret is configured, every delivery is refused with `403 forbidden` and the board shows a notification;
+- `orca-board doctor` reports the failed `webhook-secret` check;
+- with a secret configured, unsigned deliveries are refused and signed ones are accepted.
+
+Switch it off again with `node dist/cli.js config --require-webhook-secret false`.
 
 ## Cancel a stuck run
 

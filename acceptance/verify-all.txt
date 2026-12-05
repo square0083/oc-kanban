@@ -1,67 +1,69 @@
 
 orca-board verify — all — PASS
 
-  PASS  health          57ms  healthz reports the board
+  PASS  health          34ms  healthz reports the board
         healthz ok
-  PASS  m0.keys        119ms  two projects get independent KEY-1 ids and can move cards
+  PASS  m0.keys         80ms  two projects get independent KEY-1 ids and can move cards
         PAY-1 and API-1 created, PAY-1 moved
-  PASS  m0.sync         30ms  project sync maps the repo from orca repo list
+  PASS  m0.sync         15ms  project sync maps the repo from orca repo list
         mapped to fake-repo
-  PASS  m0.migrations    60ms  schema migrations roll down and up again on a scratch database
+  PASS  m0.migrations    35ms  schema migrations roll down and up again on a scratch database
         schema v3, rolled back and upgraded again
-  PASS  m0.doctor       11ms  doctor reports the local environment
-        6 checks
-  PASS  S14             35ms  auth rejects missing tokens and non-loopback binds
+  PASS  m0.doctor        7ms  doctor reports the local environment
+        7 checks
+  PASS  S14             13ms  auth rejects missing tokens and non-loopback binds
         401 without a valid token, non-loopback bind rejected
-  PASS  S1              44ms  agent creates a card that is immediately visible with KEY-1
-        AGT-1 visible in 17ms
-  PASS  S2              36ms  human move is visible to a second client in under 1s
-        second client saw todo in 9ms
-  PASS  S10             57ms  projects stay isolated while the aggregate view includes both
+  PASS  S1              16ms  agent creates a card that is immediately visible with KEY-1
+        AGT-1 visible in 6ms
+  PASS  S2              23ms  human move is visible to a second client in under 1s
+        second client saw todo in 8ms
+  PASS  S10             33ms  projects stay isolated while the aggregate view includes both
         AAA-1 and BBB-1 isolated, aggregate has both
-  PASS  S4              93ms  agent callback completes the run with result_source=agent
-        run 01M92VJ2 completed by agent
-  PASS  m2.mcp-tools   373ms  MCP server lists the board tools over stdio
+  PASS  S4              52ms  agent callback completes the run with result_source=agent
+        run 01M92WGF completed by agent
+  PASS  m2.mcp-tools   292ms  MCP server lists the board tools over stdio
         9 tools
-  PASS  m2.mcp-call    631ms  MCP board_create_task creates a card with a KEY-1 id
+  PASS  m2.mcp-call    338ms  MCP board_create_task creates a card with a KEY-1 id
         board_create_task created MCP-1
-  PASS  S3              54ms  moving to doing dispatches a worktree and agent within 30s
-        worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 27ms
-  PASS  S5              60ms  poller falls back to review and marks the card unverified
+  PASS  S3              67ms  moving to doing dispatches a worktree and agent within 30s
+        worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 37ms
+  PASS  S5              68ms  poller falls back to review and marks the card unverified
         poll inferred review, unverified=true
-  PASS  S6              59ms  blocked agent raises attention and keeps polling
+  PASS  S6              62ms  blocked agent raises attention and keeps polling
         attention set, run still polling
-  PASS  S7              52ms  agent finishing without changes stays in doing with attention
+  PASS  S7              74ms  agent finishing without changes stays in doing with attention
         stayed in doing, attention raised
-  PASS  S8             113ms  repeated dispatch creates exactly one active run and one worktree
+  PASS  S8             106ms  repeated dispatch creates exactly one active run and one worktree
         one run, one worktree
-  PASS  S9             230ms  project concurrency caps running worktrees and queues the rest
+  PASS  S9             251ms  project concurrency caps running worktrees and queues the rest
         2 running, 1 queued
-  PASS  S11             39ms  unmapped project refuses dispatch with a repair hint
+  PASS  S11             19ms  unmapped project refuses dispatch with a repair hint
         dispatch rejected with project_unmapped
-  PASS  S12            130ms  restart keeps runs and resumes polling without duplicates
+  PASS  S12             94ms  restart keeps runs and resumes polling without duplicates
         run persisted, polling resumed, no duplicate
-  PASS  m3.recovery     41ms  crash during dispatching is requeued, known workspaces resume polling
+  PASS  m3.recovery     64ms  crash during dispatching is requeued, known workspaces resume polling
         requeued without duplicate, known workspace resumed
-  PASS  m3.adopt-orphan    43ms  a worktree Orca created before a crash is adopted instead of dispatched twice
+  PASS  m3.adopt-orphan    68ms  a worktree Orca created before a crash is adopted instead of dispatched twice
         adopted ADO-1-orphan-worktree without a second dispatch
-  PASS  m3.concurrency-limit    39ms  a project at its hard cap refuses new dispatches with concurrency_limited
+  PASS  m3.concurrency-limit    47ms  a project at its hard cap refuses new dispatches with concurrency_limited
         second dispatch and move refused with 429, no card moved
   PASS  m3.adapter-snapshot     1ms  the Orca CLI adapter still parses the captured real JSON payloads
         real CLI payload parsed
-  PASS  S13             62ms  GitHub webhooks are idempotent and do not loop
+  PASS  S13             58ms  GitHub webhooks are idempotent and do not loop
         one task, no loop
-  PASS  m4.hmac         39ms  GitHub webhook HMAC signature is enforced
+  PASS  m4.hmac         36ms  GitHub webhook HMAC signature is enforced
         403 without signature, 202 with a valid HMAC
-  PASS  m4.pr-link      31ms  a PR found in the worktree is linked back to the task
+  PASS  m4.webhook-strict    72ms  a required webhook secret refuses every delivery while none is configured
+        403 without a secret, doctor fails, 202 with a valid HMAC
+  PASS  m4.pr-link      29ms  a PR found in the worktree is linked back to the task
         PR url stored on the task
   PASS  m4.issue-sync    19ms  moving a linked GitHub issue to done closes the issue without a webhook loop
         gh issue close then reopen, no loop
-  PASS  S14              4ms  auth rejects missing tokens and non-loopback binds
+  PASS  S14              5ms  auth rejects missing tokens and non-loopback binds
         401 without a valid token, non-loopback bind rejected
   PASS  m5.cli         132ms  CLI help and config commands are wired
         CLI help ok
-  PASS  m5.doctor-offline   447ms  doctor still reports the environment when the board is not running
+  PASS  m5.doctor-offline   413ms  doctor still reports the environment when the board is not running
         offline report produced
 
-  31/31 checks passed in 4148ms
+  32/32 checks passed in 3476ms

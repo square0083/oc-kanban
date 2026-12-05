@@ -1,11 +1,11 @@
 
 orca-board verify — m1 — PASS
 
-  PASS  S1              61ms  agent creates a card that is immediately visible with KEY-1
-        AGT-1 visible in 13ms
-  PASS  S2              31ms  human move is visible to a second client in under 1s
-        second client saw todo in 9ms
-  PASS  S10             49ms  projects stay isolated while the aggregate view includes both
+  PASS  S1              91ms  agent creates a card that is immediately visible with KEY-1
+        AGT-1 visible in 21ms
+  PASS  S2              51ms  human move is visible to a second client in under 1s
+        second client saw todo in 16ms
+  PASS  S10             52ms  projects stay isolated while the aggregate view includes both
         AAA-1 and BBB-1 isolated, aggregate has both
 
-  3/3 checks passed in 250ms
+  3/3 checks passed in 293ms

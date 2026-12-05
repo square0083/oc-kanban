@@ -24,8 +24,17 @@ interface GitHubIssuePayload {
 
 export function registerWebhookRoutes(app: Hono, deps: AppDeps): void {
   app.post('/api/webhooks/github', async (c) => {
-    const raw = await c.req.text()
     const secret = deps.config.webhookSecret
+    // The webhook route is the only one without a bearer token. When the
+    // operator asked for a mandatory secret and none is configured, every
+    // delivery is refused instead of being trusted.
+    if (!secret && deps.config.requireWebhookSecret) {
+      throw new AppError(
+        'forbidden',
+        'GitHub webhooks are disabled: no webhook secret is configured'
+      )
+    }
+    const raw = await c.req.text()
     if (secret) {
       const signature = c.req.header('x-hub-signature-256') ?? ''
       if (!verifySignature(secret, raw, signature)) {

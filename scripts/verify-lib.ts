@@ -24,6 +24,8 @@ export interface HarnessOptions {
   adapter?: FakeOrcaAdapter
   maxRunMinutes?: number
   webhookSecret?: string | null
+  /** Refuse every GitHub webhook delivery while no secret is configured. */
+  requireWebhookSecret?: boolean
   /** Board-wide hard cap on the active runs of a project. */
   maxActiveRuns?: number | null
 }
@@ -68,6 +70,7 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     webDist: '',
     orcaCli: 'orca',
     webhookSecret: options.webhookSecret ?? null,
+    requireWebhookSecret: options.requireWebhookSecret ?? false,
     maxActiveRuns: options.maxActiveRuns ?? null
   }
   const store = openStore(dbPath, { maxActiveRuns: config.maxActiveRuns })
@@ -999,6 +1002,80 @@ const milestoneDefs: Record<string, MilestoneDef> = {
           } finally {
             await secured.close()
           }
+        }
+      },
+      {
+        id: 'm4.webhook-strict',
+        name: 'a required webhook secret refuses every delivery while none is configured',
+        run: async () => {
+          const { createHmac } = await import('node:crypto')
+          const payload = JSON.stringify({
+            action: 'opened',
+            issue: {
+              number: 2,
+              title: 'Unsigned',
+              body: '',
+              state: 'open',
+              html_url: 'https://x/2',
+              labels: []
+            },
+            repository: { name: 'strict-repo', full_name: 'acme/strict-repo' }
+          })
+          const post = (url: string, headers: Record<string, string>) =>
+            fetch(`${url}/api/webhooks/github`, {
+              method: 'POST',
+              headers: {
+                'content-type': 'application/json',
+                'x-github-event': 'issues',
+                ...headers
+              },
+              body: payload
+            })
+
+          // Strict mode without a secret: every delivery is refused, even a
+          // correctly signed one, because there is no secret to sign with.
+          const strict = await startHarness({ requireWebhookSecret: true })
+          try {
+            const refused = await post(strict.url, {})
+            if (refused.status !== 403) throw new Error(`status=${refused.status}`)
+            const body = (await refused.json()) as { error?: { code?: string } }
+            if (body.error?.code !== 'forbidden') throw new Error(`code=${body.error?.code}`)
+
+            const doctor = await strict.api<{
+              data: { ok: boolean; checks: Array<{ name: string; ok: boolean }> }
+            }>('GET', '/api/doctor')
+            if (doctor.body.data.ok) throw new Error('doctor reported ok')
+            const check = doctor.body.data.checks.find((item) => item.name === 'webhook-secret')
+            if (!check || check.ok) throw new Error('webhook-secret check did not fail')
+          } finally {
+            await strict.close()
+          }
+
+          // Strict mode with a secret: unsigned is refused, signed is accepted.
+          const secured = await startHarness({
+            requireWebhookSecret: true,
+            webhookSecret: 'top-secret'
+          })
+          try {
+            const unsigned = await post(secured.url, {})
+            if (unsigned.status !== 403) throw new Error(`unsigned status=${unsigned.status}`)
+            const signature = `sha256=${createHmac('sha256', 'top-secret').update(payload).digest('hex')}`
+            const signed = await post(secured.url, { 'x-hub-signature-256': signature })
+            if (signed.status !== 202) throw new Error(`signed status=${signed.status}`)
+          } finally {
+            await secured.close()
+          }
+
+          // Without strict mode an unsigned delivery is still accepted, which
+          // is the default behaviour the switch turns off.
+          const relaxed = await startHarness({})
+          try {
+            const accepted = await post(relaxed.url, {})
+            if (accepted.status !== 202) throw new Error(`relaxed status=${accepted.status}`)
+          } finally {
+            await relaxed.close()
+          }
+          return '403 without a secret, doctor fails, 202 with a valid HMAC'
         }
       },
       {

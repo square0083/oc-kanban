@@ -1,17 +1,17 @@
 
 orca-board verify — m0 — PASS
 
-  PASS  health          31ms  healthz reports the board
+  PASS  health          26ms  healthz reports the board
         healthz ok
-  PASS  m0.keys         89ms  two projects get independent KEY-1 ids and can move cards
+  PASS  m0.keys         84ms  two projects get independent KEY-1 ids and can move cards
         PAY-1 and API-1 created, PAY-1 moved
-  PASS  m0.sync         16ms  project sync maps the repo from orca repo list
+  PASS  m0.sync         19ms  project sync maps the repo from orca repo list
         mapped to fake-repo
-  PASS  m0.migrations    32ms  schema migrations roll down and up again on a scratch database
+  PASS  m0.migrations    54ms  schema migrations roll down and up again on a scratch database
         schema v3, rolled back and upgraded again
-  PASS  m0.doctor        5ms  doctor reports the local environment
-        6 checks
-  PASS  S14             16ms  auth rejects missing tokens and non-loopback binds
+  PASS  m0.doctor       10ms  doctor reports the local environment
+        7 checks
+  PASS  S14             34ms  auth rejects missing tokens and non-loopback binds
         401 without a valid token, non-loopback bind rejected
 
-  6/6 checks passed in 335ms
+  6/6 checks passed in 408ms

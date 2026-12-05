@@ -57,6 +57,16 @@ export async function startServer(options: StartOptions = {}): Promise<RunningSe
   const store = openStore(config.dbPath, { maxActiveRuns: config.maxActiveRuns })
   const bus = new EventBus()
   const adapter = createOrcaAdapter({ cli: config.orcaCli, fake: options.fake })
+  if (config.requireWebhookSecret && !config.webhookSecret) {
+    // The board still runs, but the webhook endpoint refuses every delivery:
+    // it is the only route without a bearer token.
+    bus.publish({
+      type: 'notification',
+      level: 'error',
+      title: 'GitHub webhooks are disabled',
+      body: 'a webhook secret is required but none is configured; every delivery is refused'
+    })
+  }
   const recovered = store.recoverInterruptedRuns()
   for (const { run } of recovered) {
     bus.publish({ type: 'run.updated', run })

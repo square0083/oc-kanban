@@ -656,6 +656,23 @@ async function cmdConfig(flags: ParsedArgs['flags']): Promise<void> {
         : `active run limit set to ${config.maxActiveRuns}\n`
     )
   }
+  if (flags['require-webhook-secret'] !== undefined) {
+    config.requireWebhookSecret = flagBool(flags, 'require-webhook-secret')
+    saveConfig(config)
+    process.stdout.write(
+      config.requireWebhookSecret
+        ? 'webhook secret is now required\n'
+        : 'webhook secret is optional again\n'
+    )
+  }
+  if (flags['webhook-secret'] !== undefined) {
+    const raw = flagString(flags, 'webhook-secret')?.trim()
+    config.webhookSecret = !raw || raw === 'none' ? null : raw
+    saveConfig(config)
+    process.stdout.write(
+      config.webhookSecret ? 'webhook secret updated\n' : 'webhook secret cleared\n'
+    )
+  }
   print(config)
 }
 
@@ -702,13 +719,20 @@ Commands:
   task create|list|show|move|comment|dispatch|cancel
   prompt --task KEY-1           Render the dispatch prompt
   doctor [--json]               Environment self-check
-  config [--token T] [--port N] [--max-active-runs N]
+  config [--token T] [--port N] [--max-active-runs N] [--require-webhook-secret]
+         [--webhook-secret S]
   verify [--scenario S3]        Run acceptance checks
 
 Project options:
   --concurrency N               How many agents may run at the same time
   --max-active-runs N           Hard cap on active runs (queued/running/blocked);
                                 "none" removes the cap
+
+Board options:
+  --require-webhook-secret      Refuse GitHub webhooks while no HMAC secret is
+                                configured (pass "false" to switch it off again)
+  --webhook-secret S            Shared secret for the GitHub HMAC signature
+                                ("none" clears it)
 `
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {

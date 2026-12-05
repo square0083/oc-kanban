@@ -87,6 +87,18 @@ export function registerDoctorRoutes(app: Hono, deps: AppDeps): void {
           : `${projects.length} projects, ${unmapped.length} unmapped`,
       required: false
     })
+    const webhookSecretRequired = deps.config.requireWebhookSecret
+    checks.push({
+      name: 'webhook-secret',
+      ok: Boolean(deps.config.webhookSecret) || !webhookSecretRequired,
+      detail: deps.config.webhookSecret
+        ? 'HMAC secret configured'
+        : webhookSecretRequired
+          ? 'required but not configured: GitHub webhooks are refused'
+          : 'not configured: GitHub webhooks are accepted unsigned',
+      // A missing secret only matters when the operator asked for it.
+      required: webhookSecretRequired
+    })
     const allRequiredOk = checks.every((check) => !check.required || check.ok)
     return ok(c, {
       ok: allRequiredOk,

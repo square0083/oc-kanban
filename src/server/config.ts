@@ -11,6 +11,12 @@ export interface BoardConfig {
   webDist: string
   orcaCli: string
   webhookSecret: string | null
+  /**
+   * Refuse every GitHub webhook delivery while no secret is configured. The
+   * webhook endpoint is the only route without a bearer token, so without a
+   * secret any local process could post issues into the board.
+   */
+  requireWebhookSecret: boolean
   pollRunningMs: number
   pollBlockedMs: number
   pollErrorMs: number
@@ -50,6 +56,12 @@ function resolveMaxActiveRuns(): number | null {
   return Number.isInteger(parsed) && parsed >= 1 ? parsed : null
 }
 
+/** Reads the "webhook secret is mandatory" switch from the environment. */
+function resolveRequireWebhookSecret(): boolean {
+  const raw = process.env.ORCA_BOARD_REQUIRE_WEBHOOK_SECRET?.trim().toLowerCase()
+  return raw === '1' || raw === 'true' || raw === 'yes'
+}
+
 export function defaultConfig(): BoardConfig {
   return {
     host: process.env.ORCA_BOARD_HOST?.trim() || '127.0.0.1',
@@ -59,6 +71,7 @@ export function defaultConfig(): BoardConfig {
     webDist: process.env.ORCA_BOARD_WEB?.trim() || '',
     orcaCli: resolveOrcaCli(),
     webhookSecret: process.env.ORCA_BOARD_WEBHOOK_SECRET?.trim() || null,
+    requireWebhookSecret: resolveRequireWebhookSecret(),
     pollRunningMs: Number(process.env.ORCA_BOARD_POLL_RUNNING_MS || 10_000),
     pollBlockedMs: Number(process.env.ORCA_BOARD_POLL_BLOCKED_MS || 30_000),
     pollErrorMs: Number(process.env.ORCA_BOARD_POLL_ERROR_MS || 60_000),
@@ -87,6 +100,9 @@ export function ensureConfig(): BoardConfig {
   config.dbPath = process.env.ORCA_BOARD_DB?.trim() || config.dbPath
   config.orcaCli =
     process.env.ORCA_CLI?.trim() || process.env.ORCA_CLI_COMMAND?.trim() || config.orcaCli
+  if (process.env.ORCA_BOARD_REQUIRE_WEBHOOK_SECRET !== undefined) {
+    config.requireWebhookSecret = resolveRequireWebhookSecret()
+  }
   if (!stored.token) {
     writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
   } else {
