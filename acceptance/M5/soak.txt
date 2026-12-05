@@ -1,0 +1,24 @@
+{
+  "minutesRequested": 0.25,
+  "elapsedSec": 15.613,
+  "rounds": 193,
+  "created": 193,
+  "moves": 348,
+  "comments": 48,
+  "cancelled": 38,
+  "errors": 0,
+  "errorsSeen": [],
+  "runs": 193,
+  "activeRuns": 0,
+  "duplicateActiveRuns": 0,
+  "futureLeases": 0,
+  "activeLeases": 0,
+  "warmupMs": 3750,
+  "heapStart": 17073512,
+  "heapEnd": 18528752,
+  "heapGrowthPct": 8.52,
+  "rssStart": 133414912,
+  "rssEnd": 165396480,
+  "rssGrowthPct": 23.97
+}
+soak PASS: 15.613s, 193 tasks, 38 cancelled runs, no duplicate runs or stuck leases

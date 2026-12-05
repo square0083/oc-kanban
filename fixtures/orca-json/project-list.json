@@ -1,0 +1,81 @@
+{
+  "id": "a350f609-fafb-49a2-8943-c62384660df0",
+  "ok": true,
+  "result": {
+    "projects": [
+      {
+        "id": "git:gitlab.hongju.cc/internal/foreign_way_platform",
+        "displayName": "foreign_way_platform",
+        "badgeColor": "#737373",
+        "kind": "git",
+        "gitRemoteIdentity": {
+          "canonicalKey": "gitlab.hongju.cc/internal/foreign_way_platform",
+          "remoteName": "origin",
+          "remoteUrl": "ssh://git@gitlab.hongju.cc:10022/internal/foreign_way_platform.git"
+        },
+        "sourceRepoIds": [
+          "ef3fbb6b-84fe-4b58-8fd9-8dc86ff53b9f"
+        ],
+        "createdAt": 1796178646872,
+        "updatedAt": 1796178646872
+      },
+      {
+        "id": "git:gitlab.hongju.cc/internal/hjNetSuiteScripts",
+        "displayName": "hjNetSuiteScripts",
+        "badgeColor": "#737373",
+        "kind": "git",
+        "gitRemoteIdentity": {
+          "canonicalKey": "gitlab.hongju.cc/internal/hjNetSuiteScripts",
+          "remoteName": "origin",
+          "remoteUrl": "ssh://git@gitlab.hongju.cc:10022/internal/hjNetSuiteScripts.git"
+        },
+        "sourceRepoIds": [
+          "3bb524d5-59df-4679-a340-1617afce1edf"
+        ],
+        "createdAt": 1796185824248,
+        "updatedAt": 1796185824248
+      },
+      {
+        "id": "github:square0083/shopify-connector",
+        "displayName": "shopify-connector",
+        "badgeColor": "#737373",
+        "repoIcon": {
+          "type": "image",
+          "src": "https://github.com/square0083.png?size=64",
+          "source": "github",
+          "label": "square0083/shopify-connector"
+        },
+        "kind": "git",
+        "providerIdentity": {
+          "provider": "github",
+          "owner": "square0083",
+          "repo": "shopify-connector"
+        },
+        "gitRemoteIdentity": {
+          "canonicalKey": "github.com/square0083/shopify-connector",
+          "remoteName": "origin",
+          "remoteUrl": "git@github.com:square0083/shopify-connector.git"
+        },
+        "sourceRepoIds": [
+          "09d18026-d34d-431f-bddd-a6c808a612fa"
+        ],
+        "createdAt": 1796200297005,
+        "updatedAt": 1796200297005
+      },
+      {
+        "id": "repo:6e1bfaf1-37eb-4f89-a16c-aced96a430b9",
+        "displayName": "my-workspace",
+        "badgeColor": "#737373",
+        "kind": "folder",
+        "sourceRepoIds": [
+          "6e1bfaf1-37eb-4f89-a16c-aced96a430b9"
+        ],
+        "createdAt": 1796435043606,
+        "updatedAt": 1796435043606
+      }
+    ]
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

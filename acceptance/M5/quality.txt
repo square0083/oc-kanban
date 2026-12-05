@@ -1,0 +1,18 @@
+# Code quality gates (Node v26.13.1)
+
+## pnpm typecheck
+exit=0
+
+## pnpm lint (eslint .)
+exit=0
+(no output = no findings)
+
+## pnpm format:check (prettier --check .)
+exit=0
+Checking formatting...
+All matched files use Prettier code style!
+
+## pnpm test
+ℹ tests 68
+ℹ pass 68
+ℹ fail 0

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+web/dist/
+*.log
+.DS_Store
+.orca-board/
+fixtures/sandbox-worktrees/
+acceptance/tmp/
+web/test-results/
+playwright-report/
+test-results/

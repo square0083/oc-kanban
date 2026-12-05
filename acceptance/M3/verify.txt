@@ -1,0 +1,27 @@
+
+orca-board verify — m3 — PASS
+
+  PASS  S3             199ms  moving to doing dispatches a worktree and agent within 30s
+        worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 64ms
+  PASS  S4             137ms  agent callback completes the run with result_source=agent
+        run 01M927W9 completed by agent
+  PASS  S5             106ms  poller falls back to review and marks the card unverified
+        poll inferred review, unverified=true
+  PASS  S6             103ms  blocked agent raises attention and keeps polling
+        attention set, run still polling
+  PASS  S7              97ms  agent finishing without changes stays in doing with attention
+        stayed in doing, attention raised
+  PASS  S8             146ms  repeated dispatch creates exactly one active run and one worktree
+        one run, one worktree
+  PASS  S9             300ms  project concurrency caps running worktrees and queues the rest
+        2 running, 1 queued
+  PASS  S11             29ms  unmapped project refuses dispatch with a repair hint
+        dispatch rejected with project_unmapped
+  PASS  S12            106ms  restart keeps runs and resumes polling without duplicates
+        run persisted, polling resumed, no duplicate
+  PASS  m3.recovery     57ms  crash during dispatching is requeued, known workspaces resume polling
+        requeued without duplicate, known workspace resumed
+  PASS  m3.adapter-snapshot     3ms  the Orca CLI adapter still parses the captured real JSON payloads
+        real CLI payload parsed
+
+  11/11 checks passed in 1746ms

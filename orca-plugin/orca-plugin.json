@@ -1,0 +1,53 @@
+{
+  "manifestVersion": 2,
+  "id": "orca-board",
+  "name": "Orca Board",
+  "version": "0.1.0",
+  "description": "Optional Orca glue for the local Orca Board task board: registers the MCP server and a command that launches the board.",
+  "engines": {
+    "orca": ">=1.4.276"
+  },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [
+    {
+      "kind": "workspace:read"
+    },
+    {
+      "kind": "terminal:send"
+    }
+  ],
+  "contributes": {
+    "panels": [
+      {
+        "id": "orca-board",
+        "title": "Orca Board",
+        "icon": "blocks",
+        "entry": "src/panel.tsx",
+        "ui": "components"
+      }
+    ],
+    "commands": [
+      {
+        "id": "board.open",
+        "title": "Orca Board: Open board"
+      }
+    ],
+    "statusBarItems": [
+      {
+        "id": "board-open",
+        "text": "Board",
+        "icon": "blocks",
+        "tooltip": "Open the Orca Board",
+        "command": "board.open"
+      }
+    ],
+    "mcpServers": [
+      {
+        "name": "orca-board",
+        "command": "orca-board-mcp"
+      }
+    ]
+  }
+}

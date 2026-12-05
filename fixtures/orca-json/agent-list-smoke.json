@@ -1,0 +1,46 @@
+{
+  "id": "7803618e-8b53-44d9-9ab9-9a299720fbd6",
+  "ok": true,
+  "result": {
+    "agents": [
+      {
+        "orcaSessionId": "023bc199-000d-4b8a-82f8-a6ed28f39bc6",
+        "kind": "terminal",
+        "agent": "opencode",
+        "state": "working",
+        "worktreeId": "6e1bfaf1-37eb-4f89-a16c-aced96a430b9::/home/square0083/projects/dev/my-workspace",
+        "workspace": "my-workspace",
+        "repo": "my-workspace",
+        "hostId": "local",
+        "paneKey": "8d5c5383-06c9-43cf-9539-f9adc5c9176d:cb78e883-e166-49d9-9d58-75d636f19148",
+        "title": "OC | Orca ADE 侧边栏工作台",
+        "lastAssistantMessage": null,
+        "updatedAt": 1796438618609
+      },
+      {
+        "orcaSessionId": "c7468620-2cf5-41a2-a33c-c91170aa99c3",
+        "kind": "terminal",
+        "agent": "codex",
+        "state": "done",
+        "worktreeId": "4641fb96-a9d4-4697-b494-ec4c09e1389c::/home/square0083/orca/workspaces/orca-board-sandbox/smoke-agent",
+        "workspace": "smoke-agent",
+        "repo": "orca-board-sandbox",
+        "hostId": "local",
+        "paneKey": "91f61c19-5710-42c5-831f-ec70dc4b551d:7adcd21e-7c02-421a-831e-c41e11d042e3",
+        "title": "foreign_way_platform",
+        "lastAssistantMessage": "OK",
+        "updatedAt": 1796438729876
+      }
+    ],
+    "truncated": false,
+    "hostScope": {
+      "hostIds": [
+        "local"
+      ],
+      "omittedHostIds": []
+    }
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

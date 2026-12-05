@@ -1,0 +1,32 @@
+{
+  "id": "4c08addf-49dd-42e1-b28a-b8ccf5260ef9",
+  "ok": true,
+  "result": {
+    "agents": [
+      {
+        "orcaSessionId": "023bc199-000d-4b8a-82f8-a6ed28f39bc6",
+        "kind": "terminal",
+        "agent": "opencode",
+        "state": "working",
+        "worktreeId": "6e1bfaf1-37eb-4f89-a16c-aced96a430b9::/home/square0083/projects/dev/my-workspace",
+        "workspace": "my-workspace",
+        "repo": "my-workspace",
+        "hostId": "local",
+        "paneKey": "8d5c5383-06c9-43cf-9539-f9adc5c9176d:cb78e883-e166-49d9-9d58-75d636f19148",
+        "title": "OC | Orca ADE 侧边栏工作台",
+        "lastAssistantMessage": "计划已写好：\n\n`/home/square0083/.opencode/plan/orca-task-board-plan.md`\n\n包含内容：\n\n- **目标与非目标**：多项目看板、MCP 建任务、Orca 打开、自动派活、双通道完成信号。\n- **关键决策**：独立 TS 应用 + Orca 薄集成，不把看板塞进插件面板。\n- **架构与目录**：core / server / mcp / cli / web / orca-plugin。\n- **完整数据模型**：projects、tasks、runs、external_links、prompt_templates 等建表语句和索引。\n- **REST / SSE / MCP 契约**：接口、错误码、工具签名。\n- **派活与对账**：Run 状态机、`orca worktree create` 调用、幂等重试、轮询规则与优先级。\n- **验收边界**：通用 DoD、S1–S14 场景、量化指标、验收流程、直接判不通过的情况。\n- **里程碑 M0–M5**：每个阶段的 In / Out、任务清单、退出标准。\n- **风险与 Spike**、默认参数、命令速查、证据模板。\n\n下一步开工前，建议先做计划里的 **M0 Spike**：抓取 `orca repo list` / `worktree create` / `agent list` 的真实 JSON，确认 `orca tab create` 可用，再进入 M0 脚手架。\n\n不过我现在处于 **Plan 模式**，只能写计划，不能修改代码或创建项目文件。请切换到 build / general agent，我就可以按 M0 开始搭骨架。",
+        "updatedAt": 1796437685401
+      }
+    ],
+    "truncated": false,
+    "hostScope": {
+      "hostIds": [
+        "local"
+      ],
+      "omittedHostIds": []
+    }
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

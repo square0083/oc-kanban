@@ -1,0 +1,13 @@
+
+orca-board verify — m2 — PASS
+
+  PASS  S1             110ms  agent creates a card that is immediately visible with KEY-1
+        AGT-1 visible in 28ms
+  PASS  S4             114ms  agent callback completes the run with result_source=agent
+        run 01M927W7 completed by agent
+  PASS  m2.mcp-tools   712ms  MCP server lists the board tools over stdio
+        9 tools
+  PASS  m2.mcp-call    680ms  MCP board_create_task creates a card with a KEY-1 id
+        board_create_task created MCP-1
+
+  4/4 checks passed in 1755ms

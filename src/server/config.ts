@@ -1,0 +1,113 @@
+import { chmodSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { homedir } from 'node:os'
+import path from 'node:path'
+import { randomBytes } from 'node:crypto'
+
+export interface BoardConfig {
+  host: string
+  port: number
+  token: string
+  dbPath: string
+  webDist: string
+  orcaCli: string
+  webhookSecret: string | null
+  pollRunningMs: number
+  pollBlockedMs: number
+  pollErrorMs: number
+  maxRunMinutes: number
+}
+
+export function boardHome(): string {
+  return process.env.ORCA_BOARD_HOME?.trim() || path.join(homedir(), '.orca-board')
+}
+
+export function configPath(): string {
+  return path.join(boardHome(), 'config.json')
+}
+
+export function defaultDbPath(): string {
+  return path.join(boardHome(), 'board.db')
+}
+
+export function portFilePath(): string {
+  return path.join(boardHome(), 'port')
+}
+
+function resolveOrcaCli(): string {
+  return process.env.ORCA_CLI?.trim() || process.env.ORCA_CLI_COMMAND?.trim() || 'orca'
+}
+
+export function defaultConfig(): BoardConfig {
+  return {
+    host: process.env.ORCA_BOARD_HOST?.trim() || '127.0.0.1',
+    port: Number(process.env.ORCA_BOARD_PORT || 4317),
+    token: process.env.ORCA_BOARD_TOKEN?.trim() || randomBytes(32).toString('hex'),
+    dbPath: process.env.ORCA_BOARD_DB?.trim() || defaultDbPath(),
+    webDist: process.env.ORCA_BOARD_WEB?.trim() || '',
+    orcaCli: resolveOrcaCli(),
+    webhookSecret: process.env.ORCA_BOARD_WEBHOOK_SECRET?.trim() || null,
+    pollRunningMs: Number(process.env.ORCA_BOARD_POLL_RUNNING_MS || 10_000),
+    pollBlockedMs: Number(process.env.ORCA_BOARD_POLL_BLOCKED_MS || 30_000),
+    pollErrorMs: Number(process.env.ORCA_BOARD_POLL_ERROR_MS || 60_000),
+    maxRunMinutes: Number(process.env.ORCA_BOARD_MAX_RUN_MINUTES || 60)
+  }
+}
+
+export function ensureConfig(): BoardConfig {
+  const home = boardHome()
+  mkdirSync(home, { recursive: true })
+  const file = configPath()
+  let stored: Partial<BoardConfig> = {}
+  if (existsSync(file)) {
+    try {
+      stored = JSON.parse(readFileSync(file, 'utf8')) as Partial<BoardConfig>
+    } catch {
+      stored = {}
+    }
+  }
+  const config: BoardConfig = { ...defaultConfig(), ...stored }
+  // Environment always wins for connection-critical settings.
+  config.host = process.env.ORCA_BOARD_HOST?.trim() || config.host
+  config.port = Number(process.env.ORCA_BOARD_PORT || config.port)
+  config.token = process.env.ORCA_BOARD_TOKEN?.trim() || stored.token || config.token
+  config.dbPath = process.env.ORCA_BOARD_DB?.trim() || config.dbPath
+  config.orcaCli =
+    process.env.ORCA_CLI?.trim() || process.env.ORCA_CLI_COMMAND?.trim() || config.orcaCli
+  if (!stored.token) {
+    writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`, { mode: 0o600 })
+  } else {
+    writeFileSync(file, `${JSON.stringify(config, null, 2)}\n`)
+  }
+  try {
+    chmodSync(file, 0o600)
+  } catch {
+    // best effort on platforms without POSIX permissions
+  }
+  return config
+}
+
+export function saveConfig(config: BoardConfig): void {
+  mkdirSync(boardHome(), { recursive: true })
+  writeFileSync(configPath(), `${JSON.stringify(config, null, 2)}\n`)
+  try {
+    chmodSync(configPath(), 0o600)
+  } catch {
+    // ignore
+  }
+}
+
+export function loadConfigIfPresent(): BoardConfig | null {
+  const file = configPath()
+  if (!existsSync(file)) return null
+  try {
+    const stored = JSON.parse(readFileSync(file, 'utf8')) as Partial<BoardConfig>
+    return { ...defaultConfig(), ...stored }
+  } catch {
+    return null
+  }
+}
+
+export function localBaseUrl(config: Pick<BoardConfig, 'host' | 'port'>): string {
+  const host = config.host === '0.0.0.0' || config.host === '::' ? '127.0.0.1' : config.host
+  return `http://${host}:${config.port}`
+}

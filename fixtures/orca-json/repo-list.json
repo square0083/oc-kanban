@@ -1,0 +1,114 @@
+{
+  "id": "9feb0b88-4149-4eb9-86c4-76c565473176",
+  "ok": true,
+  "result": {
+    "repos": [
+      {
+        "id": "ef3fbb6b-84fe-4b58-8fd9-8dc86ff53b9f",
+        "path": "/home/square0083/projects/foreign_way_platform",
+        "displayName": "foreign_way_platform",
+        "badgeColor": "#737373",
+        "addedAt": 1796178646872,
+        "kind": "git",
+        "externalWorktreeVisibilityLegacy": false,
+        "gitRemoteIdentity": {
+          "canonicalKey": "gitlab.hongju.cc/internal/foreign_way_platform",
+          "remoteName": "origin",
+          "remoteUrl": "ssh://git@gitlab.hongju.cc:10022/internal/foreign_way_platform.git"
+        },
+        "gitUsername": "",
+        "hookSettings": {
+          "mode": "auto",
+          "setupRunPolicy": "run-by-default",
+          "setupAgentStartupPolicy": "start-immediately",
+          "scripts": {
+            "setup": "",
+            "archive": ""
+          }
+        },
+        "externalWorktreeVisibility": "hide"
+      },
+      {
+        "id": "3bb524d5-59df-4679-a340-1617afce1edf",
+        "path": "/home/square0083/projects/hjNetSuiteScripts",
+        "displayName": "hjNetSuiteScripts",
+        "badgeColor": "#737373",
+        "addedAt": 1796185824248,
+        "kind": "git",
+        "externalWorktreeVisibilityLegacy": false,
+        "hookSettings": {
+          "mode": "auto",
+          "setupRunPolicy": "run-by-default",
+          "setupAgentStartupPolicy": "start-immediately",
+          "scripts": {
+            "setup": "npm install",
+            "archive": ""
+          },
+          "commandSourcePolicy": "local-only"
+        },
+        "gitRemoteIdentity": {
+          "canonicalKey": "gitlab.hongju.cc/internal/hjNetSuiteScripts",
+          "remoteName": "origin",
+          "remoteUrl": "ssh://git@gitlab.hongju.cc:10022/internal/hjNetSuiteScripts.git"
+        },
+        "gitUsername": "",
+        "externalWorktreeVisibility": "hide"
+      },
+      {
+        "id": "09d18026-d34d-431f-bddd-a6c808a612fa",
+        "path": "/home/square0083/projects/shopify-connector",
+        "displayName": "shopify-connector",
+        "badgeColor": "#737373",
+        "addedAt": 1796200297005,
+        "kind": "git",
+        "externalWorktreeVisibilityLegacy": false,
+        "repoIcon": {
+          "type": "image",
+          "src": "https://github.com/square0083.png?size=64",
+          "source": "github",
+          "label": "square0083/shopify-connector"
+        },
+        "gitRemoteIdentity": {
+          "canonicalKey": "github.com/square0083/shopify-connector",
+          "remoteName": "origin",
+          "remoteUrl": "git@github.com:square0083/shopify-connector.git"
+        },
+        "gitUsername": "",
+        "hookSettings": {
+          "mode": "auto",
+          "setupRunPolicy": "run-by-default",
+          "setupAgentStartupPolicy": "start-immediately",
+          "scripts": {
+            "setup": "",
+            "archive": ""
+          }
+        },
+        "externalWorktreeVisibility": "hide"
+      },
+      {
+        "id": "6e1bfaf1-37eb-4f89-a16c-aced96a430b9",
+        "path": "/home/square0083/projects/dev/my-workspace",
+        "displayName": "my-workspace",
+        "badgeColor": "#737373",
+        "addedAt": 1796435043606,
+        "kind": "folder",
+        "gitUsername": "",
+        "hookSettings": {
+          "mode": "auto",
+          "setupRunPolicy": "run-by-default",
+          "setupAgentStartupPolicy": "start-immediately",
+          "scripts": {
+            "setup": "",
+            "archive": ""
+          }
+        }
+      }
+    ],
+    "repoIconIds": {
+      "local|09d18026-d34d-431f-bddd-a6c808a612fa": "wWzbhchZDWaviTOtsvy03G"
+    }
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

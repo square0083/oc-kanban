@@ -1,0 +1,94 @@
+{
+  "id": "d21407fd-5922-4ab6-9867-879ab9809408",
+  "ok": true,
+  "result": {
+    "worktree": {
+      "id": "4641fb96-a9d4-4697-b494-ec4c09e1389c::/home/square0083/orca/workspaces/orca-board-sandbox/smoke-agent",
+      "identity": {
+        "key": "wt2:local:e97c51b5-53a8-43df-8194-13d042495488",
+        "executionHostId": "local",
+        "instanceId": "e97c51b5-53a8-43df-8194-13d042495488"
+      },
+      "instanceId": "e97c51b5-53a8-43df-8194-13d042495488",
+      "repoId": "4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "projectId": "repo:4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "hostId": "local",
+      "projectHostSetupId": "4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "creatorProvenance": {
+        "kind": "host"
+      },
+      "path": "/home/square0083/orca/workspaces/orca-board-sandbox/smoke-agent",
+      "head": "0a3094fcad99d00928c5ac1202ac8b438a3c3171",
+      "branch": "refs/heads/smoke-agent",
+      "isBare": false,
+      "isMainWorktree": false,
+      "displayName": "smoke-agent",
+      "displayNameMode": "fixed",
+      "comment": "",
+      "linkedIssue": null,
+      "linkedPR": null,
+      "linkedLinearIssue": null,
+      "linkedLinearIssueWorkspaceId": null,
+      "linkedLinearIssueOrganizationUrlKey": null,
+      "linkedGitLabMR": null,
+      "linkedGitLabIssue": null,
+      "linkedBitbucketPR": null,
+      "linkedAzureDevOpsPR": null,
+      "linkedGiteaPR": null,
+      "linkedWorkItem": null,
+      "linkedTaskSourceContext": null,
+      "isArchived": false,
+      "isUnread": false,
+      "isPinned": false,
+      "sortOrder": 1796438724787,
+      "lastActivityAt": 1796438725584,
+      "createdAt": 1796438724787,
+      "createdWithAgent": "codex",
+      "cliProvenance": {
+        "kind": "created-by-cli",
+        "createdAt": 1796438723935,
+        "callerTerminalHandle": "term_a79fb816-3e5d-4fab-83c3-87fb6c69a3e9",
+        "startupAgent": "codex"
+      },
+      "baseRef": "main",
+      "workspaceStatus": "in-progress",
+      "parentWorktreeId": null,
+      "childWorktreeIds": [],
+      "lineage": null,
+      "git": {
+        "path": "/home/square0083/orca/workspaces/orca-board-sandbox/smoke-agent",
+        "head": "0a3094fcad99d00928c5ac1202ac8b438a3c3171",
+        "branch": "refs/heads/smoke-agent",
+        "isBare": false,
+        "isMainWorktree": false
+      },
+      "linkedItems": [],
+      "workspaceLineage": null
+    },
+    "lineage": null,
+    "workspaceLineage": null,
+    "crossStoreLineage": null,
+    "launch": {
+      "outcome": {
+        "kind": "terminal",
+        "handle": "term_c229ce80-b1e3-4ccd-b8a7-1ac050b991b8",
+        "paneKey": "91f61c19-5710-42c5-831f-ec70dc4b551d:7adcd21e-7c02-421a-831e-c41e11d042e3"
+      },
+      "worktreeId": "4641fb96-a9d4-4697-b494-ec4c09e1389c::/home/square0083/orca/workspaces/orca-board-sandbox/smoke-agent",
+      "receipt": {
+        "mode": "terminal",
+        "preferred": "terminal",
+        "reason": "user_default",
+        "detail": "Started a terminal agent, the default for new agent tabs in your settings."
+      },
+      "prompt": {
+        "delivery": "submit",
+        "outcome": "handed-to-terminal"
+      },
+      "operationId": "1796438723877-a5c31ad4d3764d1d883dd198401d321d"
+    }
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

@@ -1,0 +1,11 @@
+
+orca-board verify — m5 — PASS
+
+  PASS  S14             93ms  auth rejects missing tokens and non-loopback binds
+        401 without a valid token, non-loopback bind rejected
+  PASS  m5.cli         236ms  CLI help and config commands are wired
+        CLI help ok
+  PASS  m5.doctor-offline   870ms  doctor still reports the environment when the board is not running
+        offline report produced
+
+  3/3 checks passed in 1362ms

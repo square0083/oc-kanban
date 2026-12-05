@@ -1,0 +1,65 @@
+{
+  "name": "orca-board",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Multi-project task board with MCP tools and Orca ADE integration",
+  "bin": {
+    "orca-board": "./dist/cli.js",
+    "orca-board-mcp": "./dist/mcp.js"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "docs"
+  ],
+  "engines": {
+    "node": ">=22.5"
+  },
+  "scripts": {
+    "dev": "node --watch src/cli/index.ts serve --foreground",
+    "dev:web": "vite --config web/vite.config.ts",
+    "build": "node scripts/bundle.mjs",
+    "build:web": "vite build --config web/vite.config.ts",
+    "package:check": "node scripts/package-check.mjs",
+    "prepublishOnly": "pnpm build:web && pnpm build",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "node --test --test-reporter=spec tests/*.test.ts",
+    "test:e2e": "playwright test --config web/playwright.config.ts",
+    "soak": "node --expose-gc scripts/soak.ts",
+    "migrate": "node scripts/migrate.ts",
+    "verify": "node scripts/verify.ts",
+    "verify:m0": "node scripts/verify.ts m0",
+    "verify:m1": "node scripts/verify.ts m1",
+    "verify:m2": "node scripts/verify.ts m2",
+    "verify:m3": "node scripts/verify.ts m3",
+    "verify:m4": "node scripts/verify.ts m4",
+    "verify:m5": "node scripts/verify.ts m5",
+    "board": "node src/cli/index.ts"
+  },
+  "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
+    "@hono/node-server": "^1.19.0",
+    "@modelcontextprotocol/sdk": "^1.20.0",
+    "@tanstack/react-query": "^5.108.4",
+    "hono": "^4.9.0",
+    "zod": "^3.25.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^5.0.0",
+    "esbuild": "^0.25.0",
+    "eslint": "^10.16.0",
+    "prettier": "^3.10.2",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "typescript": "^5.9.0",
+    "typescript-eslint": "^8.74.0",
+    "vite": "^7.0.0"
+  }
+}

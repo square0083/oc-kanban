@@ -1,0 +1,8 @@
+dist
+web/dist
+web/test-results
+playwright-report
+node_modules
+fixtures
+acceptance/*.txt
+pnpm-lock.yaml

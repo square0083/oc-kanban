@@ -1,0 +1,29 @@
+{
+  "id": "35490850-6ca9-4d5d-87fb-ebf0c9ad002b",
+  "ok": true,
+  "result": {
+    "repo": {
+      "id": "4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "path": "/tmp/orca-board-sandbox",
+      "displayName": "orca-board-sandbox",
+      "badgeColor": "#737373",
+      "addedAt": 1796438710839,
+      "kind": "git",
+      "externalWorktreeVisibilityLegacy": false,
+      "gitUsername": "",
+      "hookSettings": {
+        "mode": "auto",
+        "setupRunPolicy": "run-by-default",
+        "setupAgentStartupPolicy": "start-immediately",
+        "scripts": {
+          "setup": "",
+          "archive": ""
+        }
+      },
+      "externalWorktreeVisibility": "hide"
+    }
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

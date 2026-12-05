@@ -1,0 +1,76 @@
+{
+  "id": "ddd97fb2-82c6-43fd-a753-43b553895854",
+  "ok": true,
+  "result": {
+    "worktree": {
+      "id": "4641fb96-a9d4-4697-b494-ec4c09e1389c::/home/square0083/orca/workspaces/orca-board-sandbox/smoke-capture",
+      "identity": {
+        "key": "wt2:local:281f59c6-0155-4c42-91f8-4e8b47692251",
+        "executionHostId": "local",
+        "instanceId": "281f59c6-0155-4c42-91f8-4e8b47692251"
+      },
+      "instanceId": "281f59c6-0155-4c42-91f8-4e8b47692251",
+      "repoId": "4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "projectId": "repo:4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "hostId": "local",
+      "projectHostSetupId": "4641fb96-a9d4-4697-b494-ec4c09e1389c",
+      "creatorProvenance": {
+        "kind": "host"
+      },
+      "path": "/home/square0083/orca/workspaces/orca-board-sandbox/smoke-capture",
+      "head": "0a3094fcad99d00928c5ac1202ac8b438a3c3171",
+      "branch": "refs/heads/smoke-capture",
+      "isBare": false,
+      "isMainWorktree": false,
+      "displayName": "smoke-capture",
+      "displayNameMode": "fixed",
+      "comment": "",
+      "linkedIssue": null,
+      "linkedPR": null,
+      "linkedLinearIssue": null,
+      "linkedLinearIssueWorkspaceId": null,
+      "linkedLinearIssueOrganizationUrlKey": null,
+      "linkedGitLabMR": null,
+      "linkedGitLabIssue": null,
+      "linkedBitbucketPR": null,
+      "linkedAzureDevOpsPR": null,
+      "linkedGiteaPR": null,
+      "linkedWorkItem": null,
+      "linkedTaskSourceContext": null,
+      "isArchived": false,
+      "isUnread": false,
+      "isPinned": false,
+      "sortOrder": 1796438716556,
+      "lastActivityAt": 1796438716555,
+      "createdAt": 1796438716555,
+      "cliProvenance": {
+        "kind": "created-by-cli",
+        "createdAt": 1796438714675,
+        "callerTerminalHandle": "term_a79fb816-3e5d-4fab-83c3-87fb6c69a3e9"
+      },
+      "baseRef": "main",
+      "workspaceStatus": "in-progress",
+      "parentWorktreeId": null,
+      "childWorktreeIds": [],
+      "lineage": null,
+      "workspaceLineage": null,
+      "git": {
+        "path": "/home/square0083/orca/workspaces/orca-board-sandbox/smoke-capture",
+        "head": "0a3094fcad99d00928c5ac1202ac8b438a3c3171",
+        "branch": "refs/heads/smoke-capture",
+        "isBare": false,
+        "isMainWorktree": false
+      }
+    },
+    "lineage": null,
+    "workspaceLineage": null,
+    "warnings": [],
+    "catalogVersion": {
+      "epoch": "f656c678-60be-46b6-9107-75495d18bc7f",
+      "sequence": 11
+    }
+  },
+  "_meta": {
+    "runtimeId": "2629028e-f11f-4506-80ec-0be9a36ebc7d"
+  }
+}

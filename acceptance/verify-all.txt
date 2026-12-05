@@ -1,0 +1,63 @@
+
+orca-board verify — all — PASS
+
+  PASS  health          72ms  healthz reports the board
+        healthz ok
+  PASS  m0.keys        156ms  two projects get independent KEY-1 ids and can move cards
+        PAY-1 and API-1 created, PAY-1 moved
+  PASS  m0.sync         28ms  project sync maps the repo from orca repo list
+        mapped to fake-repo
+  PASS  m0.migrations    62ms  schema migrations roll down and up again on a scratch database
+        schema v2, rolled back and upgraded again
+  PASS  m0.doctor       11ms  doctor reports the local environment
+        6 checks
+  PASS  S14             18ms  auth rejects missing tokens and non-loopback binds
+        401 without a valid token, non-loopback bind rejected
+  PASS  S1              26ms  agent creates a card that is immediately visible with KEY-1
+        AGT-1 visible in 7ms
+  PASS  S2              30ms  human move is visible to a second client in under 1s
+        second client saw todo in 12ms
+  PASS  S10             39ms  projects stay isolated while the aggregate view includes both
+        AAA-1 and BBB-1 isolated, aggregate has both
+  PASS  S4              61ms  agent callback completes the run with result_source=agent
+        run 01M927WF completed by agent
+  PASS  m2.mcp-tools   369ms  MCP server lists the board tools over stdio
+        9 tools
+  PASS  m2.mcp-call    668ms  MCP board_create_task creates a card with a KEY-1 id
+        board_create_task created MCP-1
+  PASS  S3              80ms  moving to doing dispatches a worktree and agent within 30s
+        worktree /tmp/orca-board-fake/DSP-1-dispatch-me-1 in 40ms
+  PASS  S5             102ms  poller falls back to review and marks the card unverified
+        poll inferred review, unverified=true
+  PASS  S6              71ms  blocked agent raises attention and keeps polling
+        attention set, run still polling
+  PASS  S7             111ms  agent finishing without changes stays in doing with attention
+        stayed in doing, attention raised
+  PASS  S8             110ms  repeated dispatch creates exactly one active run and one worktree
+        one run, one worktree
+  PASS  S9             269ms  project concurrency caps running worktrees and queues the rest
+        2 running, 1 queued
+  PASS  S11             44ms  unmapped project refuses dispatch with a repair hint
+        dispatch rejected with project_unmapped
+  PASS  S12            118ms  restart keeps runs and resumes polling without duplicates
+        run persisted, polling resumed, no duplicate
+  PASS  m3.recovery     65ms  crash during dispatching is requeued, known workspaces resume polling
+        requeued without duplicate, known workspace resumed
+  PASS  m3.adapter-snapshot     1ms  the Orca CLI adapter still parses the captured real JSON payloads
+        real CLI payload parsed
+  PASS  S13             94ms  GitHub webhooks are idempotent and do not loop
+        one task, no loop
+  PASS  m4.hmac         51ms  GitHub webhook HMAC signature is enforced
+        403 without signature, 202 with a valid HMAC
+  PASS  m4.pr-link      41ms  a PR found in the worktree is linked back to the task
+        PR url stored on the task
+  PASS  m4.issue-sync    28ms  moving a linked GitHub issue to done closes the issue without a webhook loop
+        gh issue close then reopen, no loop
+  PASS  S14              8ms  auth rejects missing tokens and non-loopback binds
+        401 without a valid token, non-loopback bind rejected
+  PASS  m5.cli         147ms  CLI help and config commands are wired
+        CLI help ok
+  PASS  m5.doctor-offline   617ms  doctor still reports the environment when the board is not running
+        offline report produced
+
+  29/29 checks passed in 4521ms
