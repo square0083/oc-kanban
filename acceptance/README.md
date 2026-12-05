@@ -32,9 +32,10 @@ The verify harness starts the real Hono app against a temporary SQLite database 
 | [M5](M5/README.md)    | Auth/loopback, CLI and offline doctor (S14, CLI help)                     | 3      | PASS 3/3   | [verify.txt](M5/verify.txt)          |
 | [WEB](WEB/README.md)  | Playwright suite: acceptance scenarios S1-S14 in a real browser           | 21     | PASS 21/21 | [playwright.txt](WEB/playwright.txt) |
 | [L4](L4-agent-e2e.md) | Real Orca worktree + real OpenCode agent + MCP callback                   | -      | PASS       | [L4-agent-e2e.md](L4-agent-e2e.md)   |
+| [L5](L5-real-orca.md) | Real Orca + real agent + the hard cap and the webhook secret on it        | -      | PASS       | [L5-real-orca.md](L5-real-orca.md)   |
 | all                   | Every scenario plus milestone extras                                      | 32     | PASS 32/32 | [verify-all.txt](verify-all.txt)     |
 
-Raw all-milestone result: `32/32 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real agent + MCP callback: [L4-agent-e2e.md](L4-agent-e2e.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
+Raw all-milestone result: `32/32 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real agent + MCP callback: [L4-agent-e2e.md](L4-agent-e2e.md). Both again on the current build, with the hard cap and the mandatory webhook secret: [L5-real-orca.md](L5-real-orca.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
 
 ## Scenario matrix
 

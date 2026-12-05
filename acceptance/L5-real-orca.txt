@@ -1,0 +1,177 @@
+$ orca repo add --path /tmp/orca-board-l5/repo --json
+{
+  "id": "b7149268-8433-4de8-8112-92b78a02e827",
+  "ok": true,
+  "result": {
+    "repo": {
+      "id": "38853054-1670-4b27-821e-678eb333b7a7",
+      "path": "/tmp/orca-board-l5/repo",
+      "displayName": "repo",
+      "kind": "git",
+      "externalWorktreeVisibility": "hide"
+    }
+  }
+}
+
+$ node dist/cli.js project add L5 /tmp/orca-board-l5/repo \
+    --orca-repo-id 38853054-1670-4b27-821e-678eb333b7a7 \
+    --agent opencode --concurrency 1 --max-active-runs 1
+added L5 (repo) at /tmp/orca-board-l5/repo
+
+$ node dist/cli.js project list
+L5     repo                     active    runs=0 open=0 limit=1  /tmp/orca-board-l5/repo
+
+$ node dist/cli.js task create --project L5 --title "L5 real agent mcp callback smoke" \
+    --description "Create evidence.txt and call back through MCP." --status todo
+L5-1  L5 real agent mcp callback smoke
+
+$ node dist/cli.js task move L5-1 doing
+L5-1 -> doing
+dispatch call took 136ms
+
+$ node dist/cli.js task show L5-1
+L5-1  [doing]  L5 real agent mcp callback smoke
+
+Create evidence.txt and call back through MCP.
+
+runs:
+  running     opencode /home/square0083/orca/workspaces/repo/L5-1-l5-real-agent-mcp-callback-smoke
+
+--- the hard cap on the real path: the project limit is 1 and a run is active ---
+
+$ node dist/cli.js task create --project L5 --title "L5 second task while the cap is full" --status todo
+L5-2  L5 second task while the cap is full
+
+$ node dist/cli.js task dispatch L5-2
+error: concurrency_limited: project L5 already runs 1 active tasks (limit 1); finish one before starting another
+{
+  "project": "L5",
+  "limit": 1,
+  "activeRuns": 1
+}
+exit=1
+
+$ node dist/cli.js task show L5-2
+L5-2  [todo]  L5 second task while the cap is full
+
+--- the agent finished and called back over MCP ---
+
+$ node dist/cli.js task show L5-1
+L5-1  [review]  L5 real agent mcp callback smoke
+
+Create evidence.txt and call back through MCP.
+
+runs:
+  completed   opencode /home/square0083/orca/workspaces/repo/L5-1-l5-real-agent-mcp-callback-smoke
+
+comments:
+  [agent] 已写入 evidence.txt（L5 真实链路）
+
+$ cat /home/square0083/orca/workspaces/repo/L5-1-l5-real-agent-mcp-callback-smoke/evidence.txt
+orca-board L5 real smoke ok
+
+$ curl -s "http://127.0.0.1:4394/api/runs?project=L5" -H "Authorization: Bearer $TOKEN"
+{
+  "id": "01M92X2DR2S03H5866N325DMNZ",
+  "state": "completed",
+  "agent": "opencode",
+  "resultSource": "agent",
+  "startedAt": 1796467670484,
+  "finishedAt": 1796467686009,
+  "worktreePath": "/home/square0083/orca/workspaces/repo/L5-1-l5-real-agent-mcp-callback-smoke",
+  "branch": "L5-1-l5-real-agent-mcp-callback-smoke",
+  "workspaceId": "38853054-1670-4b27-821e-678eb333b7a7::/home/square0083/orca/workspaces/repo/L5-1-l5-real-agent-mcp-callback-smoke",
+  "agentHandle": "term_25cffac0-e82f-47e8-9993-0e9cf1a9776c",
+  "operationId": "1796467669104-256dec9cdfbf4bf38937432ef9bfd95b",
+  "lastPollError": null
+}
+run ms: 15525
+
+$ curl -s "http://127.0.0.1:4394/api/tasks/L5-1" -H "Authorization: Bearer $TOKEN"
+{
+  "key": "L5-1",
+  "status": "review",
+  "attention": false,
+  "unverified": false
+}
+comments: [{"id":"01M92X2XBG5HX4EAYVFT6AXR3Y","taskId":"01M92X2DM8BBEKDGB0J0HFH2CF","authorKind":"agent","authorRef":null,"body":"已写入 evidence.txt（L5 真实链路）","createdAt":1796467684720}]
+activities: [{"kind":"task.created","actor":"human"},{"kind":"task.moved","actor":"human"},{"kind":"run.queued","actor":"human"},{"kind":"run.started","actor":"system"},{"kind":"comment.created","actor":"agent"},{"kind":"task.moved","actor":"agent"},{"kind":"run.completed","actor":"agent"}]
+
+$ orca agent list --json   # filtered to the L5 workspaces
+[
+  {
+    "orcaSessionId": "cd9043c8-d64c-4237-9bad-fbabeb88ae2b",
+    "agent": "opencode",
+    "state": "working",
+    "workspace": "L5-2-l5-second-task-while-the-cap-is-full",
+    "lastAssistantMessage": null
+  },
+  {
+    "orcaSessionId": "8a92f157-684f-4c0e-b40c-e2ae7d61c04a",
+    "agent": "opencode",
+    "state": "done",
+    "workspace": "L5-1-l5-real-agent-mcp-callback-smoke",
+    "lastAssistantMessage": "Task L5-1 complete. All four requirements verified:\n\n| # | Requirement | Result |\n|---|---|---|\n| 1 | `evidence.txt` with one line | Created — `orca-board L5 real smoke ok` (28 bytes, single `\\n`-terminated line) |\n| 2 | No commit / push / network | `git status` shows `?? evidence.txt` untracked; HEAD still at `8fe9eb5 seed` |\n| 3 | `board_comment` | Posted `已写入 evidence.txt（L5 真实链路）` — comment id `01M92X2XBG5HX4EAYVFT6AXR3Y`, authorKind `agent` |\n| 4 | `board_move_task` | `L5-1` status `doing` → `review` |\n\nFinal board state confirms the activity trail: `task.created` → `task.moved` → `run.queued` → `run.started` → `comment.created` → `task.moved` → `run.completed`.\n\nThe file is left untracked in the worktree as instructed — no commit was made."
+  }
+]
+
+--- the slot was free again, the very same command now dispatches ---
+
+$ node dist/cli.js task dispatch L5-2
+dispatched L5-2: run 01M92X3DC35K1CXFHS9FYDN5R5 (queued)
+
+--- the mandatory webhook secret on the real server ---
+
+$ curl -s -X POST http://127.0.0.1:4395/api/webhooks/github \
+    -H 'content-type: application/json' -H 'x-github-event: issues' -d '{...}'
+webhook: 403
+
+$ curl -s http://127.0.0.1:4395/api/doctor -H "Authorization: Bearer $TOKEN"
+doctor ok: false
+check: false | required but not configured: GitHub webhooks are refused
+
+--- cleanup ---
+
+$ orca worktree rm --worktree "name:L5-1-l5-real-agent-mcp-callback-smoke" --force --delete-branch --json
+{
+  "ok": true,
+  "result": {
+    "removed": true
+  }
+}
+
+$ orca worktree rm --worktree "name:L5-2-l5-second-task-while-the-cap-is-full" --force --delete-branch --json
+{
+  "ok": true,
+  "result": {
+    "removed": true
+  }
+}
+
+$ orca worktree rm --worktree "path:/home/square0083/orca/workspaces/repo/E2E-3-orphan-adoption-real-check" --force --delete-branch --json
+{
+  "ok": true,
+  "result": {
+    "removed": true
+  }
+
+$ orca repo hide --repo id:38853054-1670-4b27-821e-678eb333b7a7 --json
+{
+  "ok": true,
+  "result": {
+    "repo": {
+      "id": "38853054-1670-4b27-821e-678eb333b7a7",
+      "path": "/tmp/orca-board-l5/repo",
+      "displayName": "repo"
+
+$ orca worktree list --json   # paths
+/home/square0083/projects/foreign_way_platform
+/home/square0083/projects/hjNetSuiteScripts
+/home/square0083/projects/shopify-connector
+/home/square0083/projects/dev/my-workspace
+/tmp/orca-board-sandbox
+/tmp/orca-board-e2e/repo
+/tmp/orca-board-l5/repo
+
+$ rm -rf /tmp/orca-board-l5
+/tmp/orca-board-l5 removed
