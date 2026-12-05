@@ -237,7 +237,7 @@ Last recorded run on Node v26.13.1:
 
 - `tests/*.test.ts`: **84/84 pass** in ~3 s
 - `node scripts/verify.ts all`: **31/31 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
-- `pnpm test` (84 unit/integration tests) passes. `pnpm test:e2e` (21 Playwright tests) last ran green on this machine while the Chromium system libraries were installed; they are missing now, so the browser suite was not re-run for this change — the change does not touch `web/`.
+- `pnpm test` (84 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
 - `pnpm typecheck`, `pnpm lint` (eslint) and `pnpm format:check` (prettier) are clean — see [acceptance/M5/quality.txt](acceptance/M5/quality.txt).
 - `pnpm soak` runs a short load/soak check with the fake adapter; set `SOAK_MINUTES=1440` for the 24 h acceptance run.
 
@@ -268,7 +268,7 @@ These are observations from running the repository, not acceptance failures.
 2. **`concurrency_limited` is the hard cap on active runs.** `project.concurrency` is the soft limit: how many agents run at the same time, with the rest queued. A project may also set `maxActiveRuns`, a hard cap on how many runs (queued, dispatching, running or blocked) it holds at once; past that, dispatch and moves to `doing` return `429 concurrency_limited` instead of queueing more work. `null` (the default) means the project follows the board-wide `ORCA_BOARD_MAX_ACTIVE_RUNS` default, which is unlimited unless it is set.
 3. **Polling fallback uses a local git heuristic.** On a non-local `orcaHostId` the poller cannot inspect the worktree, so it assumes changes exist and marks the card `unverified` for human review instead of risking a false "no changes".
 4. **Webhook HMAC is optional.** Set `ORCA_BOARD_WEBHOOK_SECRET` in real deployments; without it any process that can reach loopback can post issues. The signed path is covered by `m4.hmac`.
-5. **Playwright needs browser dependencies.** The E2E suite passes on this machine with a manually provided Chromium library set; a normal machine needs `pnpm exec playwright install --with-deps chromium`.
+5. **Playwright needs browser dependencies.** `playwright install-deps` only covers Ubuntu/Debian. On Arch the browser needs `at-spi2-core libx11 libxcomposite libxdamage libxext libxfixes libxrandr alsa-lib mesa libxcb libxkbcommon cairo pango cups libdrm fontconfig ttf-dejavu gdk-pixbuf2`; on other distributions use `pnpm exec playwright install --with-deps chromium`.
 6. **Crash recovery adopts an orphaned worktree instead of duplicating it.** If the process dies after Orca creates the worktree but before the run row records `workspace_id`, restart requeues the run. Before dispatching again, the board looks for a worktree with the run's deterministic name (`KEY-SEQ-slug`) and adopts it, so polling continues on the existing checkout instead of asking Orca for a second worktree with the same name (which Orca rejects, leaving the run failed with `attention=true`). Adoption only matches worktrees of the same repository; a worktree recorded under a different name still needs an operator to clean it up.
 
 ## Security notes

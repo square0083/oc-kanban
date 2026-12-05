@@ -89,5 +89,5 @@ See [the README section](../README.md#known-issues-and-risks) for details. Summa
 - The hard cap on active runs (`maxActiveRuns`) is opt-in: without it, excess runs are queued as before.
 - The poller's change check is local-git based; remote workspaces are marked `unverified`.
 - Webhook HMAC is optional (`ORCA_BOARD_WEBHOOK_SECRET`); the signed path is tested.
-- Playwright needs system Chromium dependencies on a minimal machine.
+- Playwright needs system Chromium dependencies; on Arch the browser suite needs the packages listed in the README known issues.
 - A crash between worktree creation and recording `workspace_id` leaves a worktree the board adopts on restart (matched by its `KEY-SEQ-slug` name); a worktree under a different name still needs manual cleanup.

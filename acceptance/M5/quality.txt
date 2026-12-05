@@ -18,7 +18,4 @@ All matched files use Prettier code style!
 ℹ fail 0
 
 ## pnpm test:e2e (playwright)
-  not re-run: this machine is missing the Chromium system libraries
-  (libatk-1.0.so.0), so the browser cannot start. The last recorded passing
-  run is 21 passed (47.9s) from the commit that added the suite; this change
-  does not touch web/, so that evidence still covers the UI.
+  21 passed (27.9s)
