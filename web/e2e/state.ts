@@ -10,6 +10,7 @@ export interface SeedProject {
   id: string
   key: string
   name: string
+  repoPath: string
 }
 
 export interface SeedTask {
@@ -23,6 +24,15 @@ export interface E2EState {
   token: string
   project: SeedProject
   task: SeedTask
+  projects: {
+    demo: SeedProject
+    other: SeedProject
+    cap: SeedProject
+    ui: SeedProject
+  }
+  tasks: { demo: SeedTask; other: SeedTask }
+  /** Test-only control server (fake agent state, runs, restart). */
+  controlUrl: string
   home: string
   pid: number
 }

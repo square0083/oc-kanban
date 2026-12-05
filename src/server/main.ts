@@ -5,7 +5,7 @@ import { openStore, type BoardStore } from './db.ts'
 import { EventBus } from './events.ts'
 import { createOrcaAdapter } from './adapters/index.ts'
 import { Dispatcher } from './jobs/dispatcher.ts'
-import { Poller } from './jobs/poller.ts'
+import { Poller, type ChangeChecker } from './jobs/poller.ts'
 import { Jobs } from './jobs/index.ts'
 import { linkPullRequest } from './jobs/pr.ts'
 import { createApp } from './app.ts'
@@ -19,7 +19,11 @@ export interface RunningServer {
   jobs: Jobs
   url: string
   token: string
-  close: () => Promise<void>
+  /**
+   * Stops the server. `force` drops the open connections (an SSE stream never
+   * ends on its own), which is what a restart needs.
+   */
+  close: (options?: { force?: boolean }) => Promise<void>
 }
 
 export interface StartOptions {
@@ -29,6 +33,12 @@ export interface StartOptions {
   fake?: boolean
   full?: boolean
   webDist?: string
+  /**
+   * Overrides how the poller decides whether a finished agent changed
+   * anything. Tests use it to exercise the "finished without changes" path
+   * without a real git worktree.
+   */
+  checkChanges?: ChangeChecker
 }
 
 export async function startServer(options: StartOptions = {}): Promise<RunningServer> {
@@ -70,6 +80,7 @@ export async function startServer(options: StartOptions = {}): Promise<RunningSe
     pollBlockedMs: config.pollBlockedMs,
     pollErrorMs: config.pollErrorMs,
     maxRunMinutes: config.maxRunMinutes,
+    checkChanges: options.checkChanges,
     linkPr: async (run, project) => {
       await linkPullRequest(store, run, project)
     }
@@ -114,8 +125,14 @@ export async function startServer(options: StartOptions = {}): Promise<RunningSe
     jobs,
     url,
     token: config.token,
-    close: async () => {
+    close: async (options: { force?: boolean } = {}) => {
       jobs.stop()
+      if (options.force) {
+        // The hono server type is a union with the HTTP/2 server, so the
+        // Node-only helper is called defensively.
+        const closable = server as unknown as { closeAllConnections?: () => void }
+        closable.closeAllConnections?.()
+      }
       await new Promise<void>((resolve) => {
         server.close(() => resolve())
       })

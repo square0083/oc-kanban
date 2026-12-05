@@ -17,6 +17,7 @@ The board is deliberately small: one Node process, one SQLite database, a bearer
 | Fake Orca adapter  | `src/server/adapters/fake-orca.ts`           | Deterministic adapter used by tests and acceptance checks                                                                             |
 | Orca plugin        | `orca-plugin/`                               | Optional thin glue: registers the `orca-board` MCP server, a `board.open` command and a status bar item                               |
 | Acceptance harness | `scripts/verify-lib.ts`, `scripts/verify.ts` | Scenario checks S1-S14 and milestone runs                                                                                             |
+| Browser acceptance | `web/e2e/acceptance.spec.ts`                 | The acceptance scenarios S1-S14 driven through a real browser (Playwright)                                                            |
 
 The Orca plugin in `orca-plugin/` is optional: the board itself runs as a normal local server and the plugin only registers the MCP server and the `board.open` command. See [`orca-plugin/README.md`](orca-plugin/README.md).
 
@@ -216,9 +217,9 @@ node scripts/verify.ts all
 
 Last recorded run on Node v26.13.1:
 
-- `tests/*.test.ts`: **68/68 pass** in ~3 s
+- `tests/*.test.ts`: **69/69 pass** in ~3 s
 - `node scripts/verify.ts all`: **29/29 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
-- `pnpm test` (68 unit/integration tests) and `pnpm test:e2e` (7 Playwright tests) pass.
+- `pnpm test` (69 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
 - `pnpm typecheck`, `pnpm lint` (eslint) and `pnpm format:check` (prettier) are clean — see [acceptance/M5/quality.txt](acceptance/M5/quality.txt).
 - `pnpm soak` runs a short load/soak check with the fake adapter; set `SOAK_MINUTES=1440` for the 24 h acceptance run.
 

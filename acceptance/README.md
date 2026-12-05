@@ -22,36 +22,37 @@ The verify harness starts the real Hono app against a temporary SQLite database 
 
 ## Milestones
 
-| Milestone          | Scope                                                                     | Checks | Result     | Evidence                         |
-| ------------------ | ------------------------------------------------------------------------- | ------ | ---------- | -------------------------------- |
-| [M0](M0/README.md) | Boot, per-project keys, move, sync, migrations, doctor, auth              | 6      | PASS 6/6   | [verify.txt](M0/verify.txt)      |
-| [M1](M1/README.md) | Board visibility and project isolation (S1, S2, S10)                      | 3      | PASS 3/3   | [verify.txt](M1/verify.txt)      |
-| [M2](M2/README.md) | Agent callback and MCP tool surface (S1, S4, MCP list + call)             | 4      | PASS 4/4   | [verify.txt](M2/verify.txt)      |
-| [M3](M3/README.md) | Dispatch, polling, concurrency, restart, crash recovery (S3-S9, S11, S12) | 10     | PASS 10/10 | [verify.txt](M3/verify.txt)      |
-| [M4](M4/README.md) | GitHub webhook idempotency, HMAC, PR backlink, issue sync (S13)           | 4      | PASS 4/4   | [verify.txt](M4/verify.txt)      |
-| [M5](M5/README.md) | Auth/loopback, CLI and offline doctor (S14, CLI help)                     | 3      | PASS 3/3   | [verify.txt](M5/verify.txt)      |
-| all                | Every scenario plus milestone extras                                      | 26     | PASS 26/26 | [verify-all.txt](verify-all.txt) |
+| Milestone            | Scope                                                                     | Checks | Result     | Evidence                             |
+| -------------------- | ------------------------------------------------------------------------- | ------ | ---------- | ------------------------------------ |
+| [M0](M0/README.md)   | Boot, per-project keys, move, sync, migrations, doctor, auth              | 6      | PASS 6/6   | [verify.txt](M0/verify.txt)          |
+| [M1](M1/README.md)   | Board visibility and project isolation (S1, S2, S10)                      | 3      | PASS 3/3   | [verify.txt](M1/verify.txt)          |
+| [M2](M2/README.md)   | Agent callback and MCP tool surface (S1, S4, MCP list + call)             | 4      | PASS 4/4   | [verify.txt](M2/verify.txt)          |
+| [M3](M3/README.md)   | Dispatch, polling, concurrency, restart, crash recovery (S3-S9, S11, S12) | 11     | PASS 11/11 | [verify.txt](M3/verify.txt)          |
+| [M4](M4/README.md)   | GitHub webhook idempotency, HMAC, PR backlink, issue sync (S13)           | 4      | PASS 4/4   | [verify.txt](M4/verify.txt)          |
+| [M5](M5/README.md)   | Auth/loopback, CLI and offline doctor (S14, CLI help)                     | 3      | PASS 3/3   | [verify.txt](M5/verify.txt)          |
+| [WEB](WEB/README.md) | Playwright suite: acceptance scenarios S1-S14 in a real browser           | 21     | PASS 21/21 | [playwright.txt](WEB/playwright.txt) |
+| all                  | Every scenario plus milestone extras                                      | 29     | PASS 29/29 | [verify-all.txt](verify-all.txt)     |
 
-Raw all-milestone result: `29/29 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier).
+Raw all-milestone result: `29/29 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
 
 ## Scenario matrix
 
-| ID  | Requirement                                                   | Milestones | Measured evidence                                                                       |
-| --- | ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------- |
-| S1  | Agent creates a card that is immediately visible with `KEY-1` | M1, M2     | `AGT-1` visible in 34 ms in the all run                                                 |
-| S2  | Human move is visible to a second client                      | M1         | `todo` seen in 31 ms in the all run                                                     |
-| S3  | Moving to `doing` dispatches a worktree and agent             | M3         | Worktree created in 40 ms in the all run                                                |
-| S4  | Agent callback completes the run with `resultSource=agent`    | M2, M3     | Run completed by agent                                                                  |
-| S5  | Poller fallback moves to `review`, marks `unverified`         | M3         | Poll inferred review, `unverified=true`                                                 |
-| S6  | Blocked agent raises attention and keeps polling              | M3         | Attention set, run has a future `nextPollAt`                                            |
-| S7  | Finishing without changes stays in `doing` with attention     | M3         | Status `doing`, `attention=true`                                                        |
-| S8  | Repeated dispatch creates exactly one active run/worktree     | M3         | One run, one adapter create call                                                        |
-| S9  | Project concurrency caps running worktrees                    | M3         | 2 running, 1 queued                                                                     |
-| S10 | Project isolation and aggregate view                          | M1         | `AAA-1` and `BBB-1` isolated, aggregate has both                                        |
-| S11 | Unmapped project refuses dispatch                             | M3         | `409 project_unmapped`                                                                  |
-| S12 | Restart keeps runs and resumes polling without duplicates     | M3         | Run persisted, polling resumed, 1 run                                                   |
-| S13 | GitHub webhooks are idempotent                                | M4         | One task after 3 opened + 3 closed deliveries; HMAC, PR and issue-sync extras also pass |
-| S14 | Auth and loopback bind enforcement                            | M0, M5     | `401` without token; non-loopback bind rejected                                         |
+| ID  | Requirement                                                   | Milestones | Measured evidence (node harness)                                                        | Browser evidence (Playwright)                                      |
+| --- | ------------------------------------------------------------- | ---------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| S1  | Agent creates a card that is immediately visible with `KEY-1` | M1, M2     | `AGT-1` visible in 34 ms in the all run                                                 | MCP card visible in the UI within 1 s                              |
+| S2  | Human move is visible to a second client                      | M1         | `todo` seen in 31 ms in the all run                                                     | Second tab follows a drag within 1 s                               |
+| S3  | Moving to `doing` dispatches a worktree and agent             | M3         | Worktree created in 40 ms in the all run                                                | Run pill `running` + workspace id and worktree path                |
+| S4  | Agent callback completes the run with `resultSource=agent`    | M2, M3     | Run completed by agent                                                                  | MCP comment + move to review, run `completed`/`agent`              |
+| S5  | Poller fallback moves to `review`, marks `unverified`         | M3         | Poll inferred review, `unverified=true`                                                 | Card in review with the `unverified` badge                         |
+| S6  | Blocked agent raises attention and keeps polling              | M3         | Attention set, run has a future `nextPollAt`                                            | `attention` badge, run stays `blocked`                             |
+| S7  | Finishing without changes stays in `doing` with attention     | M3         | Status `doing`, `attention=true`                                                        | Card stays in doing, `attention` badge                             |
+| S8  | Repeated dispatch creates exactly one active run/worktree     | M3         | One run, one adapter create call                                                        | One run row, one fake workspace                                    |
+| S9  | Project concurrency caps running worktrees                    | M3         | 2 running, 1 queued                                                                     | `concurrency: 2` project: at most 2 active, rest queued            |
+| S10 | Project isolation and aggregate view                          | M1         | `AAA-1` and `BBB-1` isolated, aggregate has both                                        | Other project's cards hidden per project, `All` shows both + badge |
+| S11 | Unmapped project refuses dispatch                             | M3         | `409 project_unmapped`                                                                  | `409` + toast "not mapped to an Orca repo"                         |
+| S12 | Restart keeps runs and resumes polling without duplicates     | M3         | Run persisted, polling resumed, 1 run                                                   | Restart on the same port/database, tabs reconnect, 1 run           |
+| S13 | GitHub webhooks are idempotent                                | M4         | One task after 3 opened + 3 closed deliveries; HMAC, PR and issue-sync extras also pass | 3 deliveries → one card, closed → `done`, no second card           |
+| S14 | Auth and loopback bind enforcement                            | M0, M5     | `401` without token; non-loopback bind rejected                                         | `401` without/wrong token, token gate shown                        |
 
 ## Quantitative targets
 

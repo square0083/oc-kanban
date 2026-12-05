@@ -1,0 +1,28 @@
+npm notice run orca-board@0.1.0 npx
+npm notice run 'playwright' test --config web/playwright.config.ts --reporter=list
+
+Running 21 tests using 1 worker
+
+  ✓   1 web/e2e/acceptance.spec.ts:65:3 › acceptance boundaries › S1 an agent card shows up in the UI within 1s and carries a KEY id (1.7s)
+  ✓   2 web/e2e/acceptance.spec.ts:75:3 › acceptance boundaries › S2 a human move reaches a second tab within 1s (2.1s)
+  ✓   3 web/e2e/acceptance.spec.ts:99:3 › acceptance boundaries › S3 moving a card to doing dispatches a worktree and an agent (2.0s)
+  ✓   4 web/e2e/acceptance.spec.ts:119:3 › acceptance boundaries › S4 the agent callback finishes the run and moves the card to review (3.1s)
+  ✓   5 web/e2e/acceptance.spec.ts:148:3 › acceptance boundaries › S5 the poller fallback moves the card to review and marks it unverified (2.3s)
+  ✓   6 web/e2e/acceptance.spec.ts:175:3 › acceptance boundaries › S6 a blocked agent raises attention and keeps polling (2.8s)
+  ✓   7 web/e2e/acceptance.spec.ts:194:3 › acceptance boundaries › S7 an agent that finishes without changes keeps the card in doing (2.6s)
+  ✓   8 web/e2e/acceptance.spec.ts:219:3 › acceptance boundaries › S8 a repeated dispatch creates exactly one run and one worktree (876ms)
+  ✓   9 web/e2e/acceptance.spec.ts:238:3 › acceptance boundaries › S9 the project concurrency cap limits the running worktrees (1.4s)
+  ✓  10 web/e2e/acceptance.spec.ts:266:3 › acceptance boundaries › S10 projects stay isolated and the All view carries the project badge (1.2s)
+  ✓  11 web/e2e/acceptance.spec.ts:291:3 › acceptance boundaries › S11 an unmapped project refuses dispatch and explains how to fix it (2.4s)
+  ✓  12 web/e2e/acceptance.spec.ts:314:3 › acceptance boundaries › S12 a restart keeps the runs, reconnects the stream and creates no duplicates (4.8s)
+  ✓  13 web/e2e/acceptance.spec.ts:357:3 › acceptance boundaries › S13 a repeated GitHub webhook creates one card and does not loop (1.4s)
+  ✓  14 web/e2e/acceptance.spec.ts:403:3 › acceptance boundaries › S14 the board rejects requests without a valid token (1.2s)
+  ✓  15 web/e2e/board.spec.ts:29:3 › Orca Board › board loads with projects and seeded task (906ms)
+  ✓  16 web/e2e/board.spec.ts:44:3 › Orca Board › creating a task through the UI shows it on the board (806ms)
+  ✓  17 web/e2e/board.spec.ts:55:3 › Orca Board › opening a task drawer and adding a comment (1.1s)
+  ✓  18 web/e2e/board.spec.ts:69:3 › Orca Board › project switcher toggles between All and a single project (1.1s)
+  ✓  19 web/e2e/board.spec.ts:91:3 › Orca Board › dragging a card onto another card reorders the column (3.7s)
+  ✓  20 web/e2e/board.spec.ts:166:3 › Orca Board › dragging a card onto a card in another column moves it next to that card (2.1s)
+  ✓  21 web/e2e/board.spec.ts:200:3 › Orca Board › dragging a card onto an empty column appends it there (2.2s)
+
+  21 passed (44.4s)

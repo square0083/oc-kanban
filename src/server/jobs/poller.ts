@@ -179,7 +179,7 @@ export class Poller {
 
     if (state === 'blocked' || state === 'waiting') {
       const wasBlocked = run.state === 'blocked'
-      store.updateRun(run.id, {
+      const blockedRun = store.updateRun(run.id, {
         state: 'blocked',
         lastSignalAt: nowMs,
         nextPollAt: nowMs + this.deps.pollBlockedMs,
@@ -187,6 +187,10 @@ export class Poller {
         lastPollError: null
       })
       store.updateTask(run.taskId, { attention: true })
+      // The attention flag is only useful if the board tells its clients about
+      // it: without the event the card keeps the stale "no attention" badge.
+      bus.publish({ type: 'run.updated', run: blockedRun })
+      bus.publish({ type: 'task.updated', task: store.requireTask(run.taskId) })
       if (!wasBlocked) {
         bus.publish({
           type: 'notification',

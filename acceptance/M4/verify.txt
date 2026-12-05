@@ -1,13 +1,13 @@
 
 orca-board verify — m4 — PASS
 
-  PASS  S13            231ms  GitHub webhooks are idempotent and do not loop
+  PASS  S13            225ms  GitHub webhooks are idempotent and do not loop
         one task, no loop
-  PASS  m4.hmac        108ms  GitHub webhook HMAC signature is enforced
+  PASS  m4.hmac         64ms  GitHub webhook HMAC signature is enforced
         403 without signature, 202 with a valid HMAC
-  PASS  m4.pr-link      75ms  a PR found in the worktree is linked back to the task
+  PASS  m4.pr-link      46ms  a PR found in the worktree is linked back to the task
         PR url stored on the task
-  PASS  m4.issue-sync    56ms  moving a linked GitHub issue to done closes the issue without a webhook loop
+  PASS  m4.issue-sync    36ms  moving a linked GitHub issue to done closes the issue without a webhook loop
         gh issue close then reopen, no loop
 
-  4/4 checks passed in 659ms
+  4/4 checks passed in 507ms

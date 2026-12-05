@@ -11,7 +11,14 @@ stored in `localStorage`.
 - `src/components/TaskDrawer.tsx` — task detail, moves, dispatch, comments.
 - `src/components/NewTaskDialog.tsx` — create task form.
 - `src/api.ts` — bearer-token fetch helper and SSE client.
-- `e2e/` — Playwright suite plus a seeding helper.
+- `e2e/` — Playwright suites plus the seeding helper:
+  - `board.spec.ts` — UI interactions (loading, creating a card, drawer and
+    comment, project switcher, drag and drop).
+  - `acceptance.spec.ts` — the acceptance scenarios **S1-S14** driven through a
+    real browser, including the agent path over the real MCP stdio server.
+  - `helpers.ts` — drag helpers, REST client, MCP stdio client, control client.
+  - `seed.ts` — boots the real server with the fake Orca adapter and exposes a
+    test-only control server (fake agent state, runs, restart).
 
 ## Develop
 
@@ -47,13 +54,33 @@ pnpm exec playwright test --config web/playwright.config.ts
 
 `e2e/global-setup.ts` starts `e2e/seed.ts`, which boots the real server
 in-process with the fake Orca adapter on a random loopback port and a temporary
-`ORCA_BOARD_HOME`. It creates one project (`DEMO`) and one task, writes the
-connection details to `e2e/.state.json`, and keeps the server running for the
-suite. Teardown stops the server and removes the temporary home.
+`ORCA_BOARD_HOME`. It creates four projects (`DEMO` mapped with auto-dispatch,
+`OTHER` deliberately unmapped, `CAP` with concurrency 2, `UI` for the
+interaction suite) plus seeded tasks, writes the connection details to
+`e2e/.state.json`, and keeps the server running for the suite. Teardown stops the
+server and removes the temporary home.
 
-The suite covers: loading projects/tasks, creating a task through the UI,
-opening a task drawer and adding a comment, and switching between **All** and a
-single project.
+`e2e/acceptance.spec.ts` implements the acceptance boundaries:
+
+| Scenario | Checked in the browser                                              |
+| -------- | ------------------------------------------------------------------- |
+| S1       | A card created through the MCP stdio server is visible within 1 s   |
+| S2       | A drag in one tab reaches a second tab within 1 s                   |
+| S3       | Moving to `doing` shows a running run with a workspace              |
+| S4       | The agent callback moves the card to review, the run ends `agent`   |
+| S5       | The poller fallback moves the card to review with `unverified`      |
+| S6       | A blocked agent shows the `attention` badge and keeps polling       |
+| S7       | Finishing without changes keeps the card in `doing` with attention  |
+| S8       | A repeated dispatch creates one run and one worktree                |
+| S9       | `concurrency: 2` never runs more than two worktrees                 |
+| S10      | Projects stay isolated, `All` shows both with a project badge       |
+| S11      | An unmapped project refuses dispatch and explains the fix           |
+| S12      | A restart keeps the runs, reconnects the tabs, creates no duplicate |
+| S13      | Repeated GitHub webhooks create one card and do not loop            |
+| S14      | Missing or wrong tokens are rejected, the UI asks for a token       |
+
+The mapping and the recorded run are archived in
+[`../acceptance/WEB/README.md`](../acceptance/WEB/README.md).
 
 If Chromium cannot launch, install the browser and its system dependencies:
 

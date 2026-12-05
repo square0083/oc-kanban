@@ -12,6 +12,9 @@ export default defineConfig({
   expect: { timeout: 7_500 },
   globalSetup: './e2e/global-setup.ts',
   use: {
+    // A taller viewport keeps the board columns on screen, so the drag
+    // helpers can always reach their target.
+    viewport: { width: 1440, height: 1000 },
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     video: 'off'

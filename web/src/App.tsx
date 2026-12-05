@@ -336,7 +336,7 @@ export function App() {
 
       <div className="toasts">
         {toasts.map((toast) => (
-          <div key={toast.id} className={`toast toast-${toast.level}`}>
+          <div key={toast.id} className={`toast toast-${toast.level}`} data-testid="toast">
             <strong>{toast.title}</strong>
             <span>{toast.body}</span>
             <button

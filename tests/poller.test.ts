@@ -313,3 +313,35 @@ test('a successful backlink stores the PR url, records pr.linked and refreshes t
     h.close()
   }
 })
+
+test('a blocked agent publishes the attention flag to the board', async () => {
+  const h = createHarness()
+  try {
+    const project = seedProject(h)
+    const { task, run } = seedDueRun(h, project, 'blocked agent', 1)
+    h.adapter.setAgentState(run.agentHandle!, 'blocked')
+
+    await h.poller.tick()
+
+    // The run is blocked and keeps polling ...
+    const blocked = h.store.requireRun(run.id)
+    assert.equal(blocked.state, 'blocked')
+    assert.ok((blocked.nextPollAt ?? 0) > 0)
+    // ... the task asks for attention ...
+    assert.equal(h.store.requireTask(task.id).attention, true)
+    // ... and the clients are told about it, otherwise the card keeps the
+    // stale "no attention" badge in the UI.
+    const published = h.events.filter(
+      (event): event is Extract<BoardEvent, { type: 'task.updated' }> =>
+        event.type === 'task.updated' && event.task.id === task.id
+    )
+    assert.ok(published.length >= 1, 'expected a task.updated event')
+    assert.equal(published.at(-1)!.task.attention, true)
+    assert.ok(
+      h.events.some((event) => event.type === 'notification' && event.level === 'warning'),
+      'expected a warning notification'
+    )
+  } finally {
+    h.close()
+  }
+})
