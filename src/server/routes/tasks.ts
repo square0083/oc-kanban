@@ -12,6 +12,7 @@ import {
   taskPatchSchema
 } from '../../core/schema.ts'
 import type { Project, Task } from '../../core/types.ts'
+import { assertTaskTransition } from '../../core/ids.ts'
 import { linkPullRequest } from '../jobs/pr.ts'
 import { syncIssueState } from '../jobs/github-sync.ts'
 
@@ -24,6 +25,12 @@ export function registerTaskRoutes(app: Hono, deps: AppDeps): void {
   app.post('/api/tasks', async (c) => {
     const input = await readJson(c, taskCreateSchema)
     const project = resolveProject(deps, input)
+    // A card that starts in `doing` is dispatched right away. Refuse the whole
+    // request while the project is at its hard cap, so no card is created that
+    // could never get a run.
+    if (input.status === 'doing' && project.autoDispatch) {
+      deps.store.assertDispatchAllowed(project)
+    }
     const task = deps.store.createTask({
       projectId: project.id,
       title: input.title,
@@ -57,6 +64,17 @@ export function registerTaskRoutes(app: Hono, deps: AppDeps): void {
 
   app.post('/api/tasks/:ref/move', async (c) => {
     const input = await readJson(c, taskMoveSchema)
+    // Moving a card to `doing` dispatches it. Check the hard cap before the
+    // card moves: a refused dispatch must not leave a card in `doing` that has
+    // no run behind it.
+    if (input.status === 'doing') {
+      const current = deps.store.requireTask(c.req.param('ref'))
+      assertTaskTransition(current.status, input.status)
+      const project = deps.store.requireProject(current.projectId)
+      if (project.autoDispatch && !deps.store.getActiveRun(current.id)) {
+        deps.store.assertDispatchAllowed(project)
+      }
+    }
     const { task, from } = deps.store.moveTask(
       c.req.param('ref'),
       input.status,
@@ -242,6 +260,9 @@ async function ensureDispatch(
 ): Promise<NonNullable<Task['run']>> {
   const existing = deps.store.getActiveRun(task.id)
   if (existing) return existing
+  // Refuse before the card changes: the hard cap is checked while the project
+  // is still untouched.
+  deps.store.assertDispatchAllowed(project)
   if (task.status === 'backlog' || task.status === 'todo') {
     deps.store.setTaskStatusForSystem(task.id, 'doing', 'system', 'dispatch requested')
   }

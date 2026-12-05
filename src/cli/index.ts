@@ -88,6 +88,21 @@ function requireFlag(flags: ParsedArgs['flags'], name: string): string {
   return value
 }
 
+/**
+ * Reads an optional hard limit: a positive integer, or `null` when the flag is
+ * absent. `none` clears a limit that was set before.
+ */
+function optionalLimit(raw: string | undefined): number | null {
+  if (raw === undefined) return null
+  const trimmed = raw.trim()
+  if (!trimmed || trimmed === 'none' || trimmed === 'off') return null
+  const parsed = Number(trimmed)
+  if (!Number.isInteger(parsed) || parsed < 1) {
+    fail(`--max-active-runs must be a positive integer or "none"`)
+  }
+  return parsed
+}
+
 function fail(message: string, code = 1): never {
   process.stderr.write(`error: ${message}\n`)
   process.exit(code)
@@ -355,6 +370,7 @@ async function cmdProject(argv: ParsedArgs): Promise<void> {
           defaultBaseBranch: flagString(argv.flags, 'base-branch') ?? 'main',
           defaultAgent: flagString(argv.flags, 'agent') ?? 'codex',
           concurrency: Number(flagString(argv.flags, 'concurrency') ?? 2),
+          maxActiveRuns: optionalLimit(flagString(argv.flags, 'max-active-runs')),
           autoDispatch: !flagBool(argv.flags, 'no-dispatch')
         })
         if (flagBool(argv.flags, 'sync') || !project.orcaRepoId) {
@@ -394,9 +410,11 @@ async function cmdProject(argv: ParsedArgs): Promise<void> {
               health?: { mapped?: boolean; activeRuns?: number; openTasks?: number }
             }
           ).health
+          const limit = project.maxActiveRuns
           process.stdout.write(
             `${project.key.padEnd(6)} ${project.name.padEnd(24)} ${project.state.padEnd(9)} ` +
-              `runs=${health?.activeRuns ?? 0} open=${health?.openTasks ?? 0}  ${project.repoPath}\n`
+              `runs=${health?.activeRuns ?? 0} open=${health?.openTasks ?? 0} ` +
+              `limit=${limit ?? '-'}  ${project.repoPath}\n`
           )
         }
       })
@@ -420,6 +438,19 @@ async function cmdProject(argv: ParsedArgs): Promise<void> {
       await withClient(async (client) => print(await client.request('GET', `/api/projects/${ref}`)))
       return
     }
+    case 'limit': {
+      const ref = rest[0] ?? requireFlag(argv.flags, 'project')
+      const raw = rest[1] ?? flagString(argv.flags, 'max-active-runs')
+      if (raw === undefined) fail('usage: orca-board project limit <ref> <n|none>')
+      const maxActiveRuns = optionalLimit(raw)
+      await withClient(async (client) => {
+        const project = await client.request('PATCH', `/api/projects/${encodeURIComponent(ref)}`, {
+          maxActiveRuns
+        })
+        print(project)
+      })
+      return
+    }
     case 'rm':
     case 'remove': {
       const ref = rest[0] ?? requireFlag(argv.flags, 'project')
@@ -430,7 +461,7 @@ async function cmdProject(argv: ParsedArgs): Promise<void> {
       return
     }
     default:
-      fail('usage: orca-board project <add|list|sync|show|rm>')
+      fail('usage: orca-board project <add|list|sync|show|limit|rm>')
   }
 }
 
@@ -616,6 +647,15 @@ async function cmdConfig(flags: ParsedArgs['flags']): Promise<void> {
     config.port = Number(flagString(flags, 'port'))
     saveConfig(config)
   }
+  if (flagString(flags, 'max-active-runs') !== undefined) {
+    config.maxActiveRuns = optionalLimit(flagString(flags, 'max-active-runs'))
+    saveConfig(config)
+    process.stdout.write(
+      config.maxActiveRuns === null
+        ? 'active run limit cleared\n'
+        : `active run limit set to ${config.maxActiveRuns}\n`
+    )
+  }
   print(config)
 }
 
@@ -658,12 +698,17 @@ Commands:
   serve [--port N] [--fake]     Run the server in the foreground
   stop | status                 Manage the background server
   open [--task KEY-1] [--project PAY]   Open the board in Orca or a browser
-  project add|list|sync|show|rm
+  project add|list|sync|show|limit|rm
   task create|list|show|move|comment|dispatch|cancel
   prompt --task KEY-1           Render the dispatch prompt
   doctor [--json]               Environment self-check
-  config [--token T] [--port N]
+  config [--token T] [--port N] [--max-active-runs N]
   verify [--scenario S3]        Run acceptance checks
+
+Project options:
+  --concurrency N               How many agents may run at the same time
+  --max-active-runs N           Hard cap on active runs (queued/running/blocked);
+                                "none" removes the cap
 `
 
 export async function main(argv = process.argv.slice(2)): Promise<void> {

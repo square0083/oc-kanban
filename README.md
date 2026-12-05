@@ -104,6 +104,12 @@ node dist/cli.js project add API /path/to/api --agent codex --concurrency 2
 # `project add` is given no --orca-repo-id).
 node dist/cli.js project sync PAY
 node dist/cli.js project list
+
+# Hard cap on the active runs of a project (queued/running/blocked). Without
+# it the board queues extra work; with it the API refuses it with 429.
+node dist/cli.js project add PAY /path/to/payments --max-active-runs 4
+node dist/cli.js project limit PAY 4      # change it later
+node dist/cli.js project limit PAY none   # back to the board-wide default
 ```
 
 A project is created as `unmapped` until an Orca repo id is known. Dispatch is refused while a project is unmapped; see [docs/RUNBOOK.md](docs/RUNBOOK.md#unmapped-repository).
@@ -166,7 +172,7 @@ node dist/cli.js open --task PAY-1
 
 1. A human or agent creates a task. Each project has its own sequence, so the first task in `PAY` is `PAY-1` and the first in `API` is `API-1`.
 2. Moving a card to `doing` (or creating it there when `autoDispatch` is on) calls `ensureDispatch`.
-3. `ensureDispatch` reuses an existing active run or creates a queued run. The dispatcher claims queued runs subject to project concurrency, renders the prompt, and asks the adapter to create a worktree + agent.
+3. `ensureDispatch` reuses an existing active run or creates a queued run. The dispatcher claims queued runs subject to project concurrency, renders the prompt, and asks the adapter to create a worktree + agent. A project at its `maxActiveRuns` hard cap refuses the dispatch with `429 concurrency_limited` before anything changes.
 4. The run becomes `running`. The poller periodically checks the Orca agent:
    - working/running/idle -> keep polling
    - blocked/waiting -> mark the run `blocked`, set task `attention=true`, keep polling
@@ -229,9 +235,9 @@ node scripts/verify.ts all
 
 Last recorded run on Node v26.13.1:
 
-- `tests/*.test.ts`: **74/74 pass** in ~3 s
-- `node scripts/verify.ts all`: **30/30 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
-- `pnpm test` (74 unit/integration tests) and `pnpm test:e2e` (21 Playwright tests) pass.
+- `tests/*.test.ts`: **84/84 pass** in ~3 s
+- `node scripts/verify.ts all`: **31/31 checks pass** in ~4.5 s (raw output: [acceptance/verify-all.txt](acceptance/verify-all.txt))
+- `pnpm test` (84 unit/integration tests) passes. `pnpm test:e2e` (21 Playwright tests) last ran green on this machine while the Chromium system libraries were installed; they are missing now, so the browser suite was not re-run for this change — the change does not touch `web/`.
 - `pnpm typecheck`, `pnpm lint` (eslint) and `pnpm format:check` (prettier) are clean — see [acceptance/M5/quality.txt](acceptance/M5/quality.txt).
 - `pnpm soak` runs a short load/soak check with the fake adapter; set `SOAK_MINUTES=1440` for the 24 h acceptance run.
 
@@ -252,14 +258,14 @@ Last recorded run on Node v26.13.1:
 | S13      | GitHub webhooks are idempotent and do not loop                               | `acceptance/M4/verify.txt`                              |
 | S14      | Auth rejects missing/invalid tokens and non-loopback binds                   | `acceptance/M0/verify.txt`, `M5`                        |
 
-M0 also covers health, per-project `KEY-1`, project sync, schema migrations (up/down) and doctor. M2 additionally verifies that the MCP server lists the required tools **and creates a card through `board_create_task`**. M3 additionally covers crash recovery during `dispatching` and a snapshot test against JSON captured from a real Orca run. M4 additionally verifies GitHub HMAC enforcement, PR backlinks and issue close/reopen sync. M5 additionally verifies the CLI help output and that `doctor` still reports the environment when the board is down. Real MCP clients (Claude Code and Codex) are recorded in [acceptance/M2/mcp-clients.md](acceptance/M2/mcp-clients.md), a real Orca L3 smoke run (worktree create + agent launch + `board open` tab) is recorded in [acceptance/L3-real-orca.md](acceptance/L3-real-orca.md), and a real OpenCode agent completing a task through the MCP callback is recorded in [acceptance/L4-agent-e2e.md](acceptance/L4-agent-e2e.md). See [acceptance/README.md](acceptance/README.md) for the full matrix and quantitative targets.
+M0 also covers health, per-project `KEY-1`, project sync, schema migrations (up/down) and doctor. M2 additionally verifies that the MCP server lists the required tools **and creates a card through `board_create_task`**. M3 additionally covers crash recovery during `dispatching`, the adoption of a worktree Orca created before a crash, the hard cap on active runs (`m3.concurrency-limit`) and a snapshot test against JSON captured from a real Orca run. M4 additionally verifies GitHub HMAC enforcement, PR backlinks and issue close/reopen sync. M5 additionally verifies the CLI help output and that `doctor` still reports the environment when the board is down. Real MCP clients (Claude Code and Codex) are recorded in [acceptance/M2/mcp-clients.md](acceptance/M2/mcp-clients.md), a real Orca L3 smoke run (worktree create + agent launch + `board open` tab) is recorded in [acceptance/L3-real-orca.md](acceptance/L3-real-orca.md), and a real OpenCode agent completing a task through the MCP callback is recorded in [acceptance/L4-agent-e2e.md](acceptance/L4-agent-e2e.md). See [acceptance/README.md](acceptance/README.md) for the full matrix and quantitative targets.
 
 ## Known issues and risks
 
 These are observations from running the repository, not acceptance failures.
 
 1. **Remote/SSH Orca environments are passed through but not fully exercised.** The adapter forwards `--environment <selector>` and polls agents per environment, but the L3 smoke run used the local Orca server only. Validate against a paired server before relying on remote dispatch.
-2. **`concurrency_limited` is reserved.** The API queues extra runs (S9) rather than returning `429`; the error code exists for a future hard limit.
+2. **`concurrency_limited` is the hard cap on active runs.** `project.concurrency` is the soft limit: how many agents run at the same time, with the rest queued. A project may also set `maxActiveRuns`, a hard cap on how many runs (queued, dispatching, running or blocked) it holds at once; past that, dispatch and moves to `doing` return `429 concurrency_limited` instead of queueing more work. `null` (the default) means the project follows the board-wide `ORCA_BOARD_MAX_ACTIVE_RUNS` default, which is unlimited unless it is set.
 3. **Polling fallback uses a local git heuristic.** On a non-local `orcaHostId` the poller cannot inspect the worktree, so it assumes changes exist and marks the card `unverified` for human review instead of risking a false "no changes".
 4. **Webhook HMAC is optional.** Set `ORCA_BOARD_WEBHOOK_SECRET` in real deployments; without it any process that can reach loopback can post issues. The signed path is covered by `m4.hmac`.
 5. **Playwright needs browser dependencies.** The E2E suite passes on this machine with a manually provided Chromium library set; a normal machine needs `pnpm exec playwright install --with-deps chromium`.

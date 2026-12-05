@@ -54,7 +54,7 @@ export async function startServer(options: StartOptions = {}): Promise<RunningSe
         'Set ORCA_BOARD_ALLOW_NON_LOOPBACK=1 to override at your own risk.'
     )
   }
-  const store = openStore(config.dbPath)
+  const store = openStore(config.dbPath, { maxActiveRuns: config.maxActiveRuns })
   const bus = new EventBus()
   const adapter = createOrcaAdapter({ cli: config.orcaCli, fake: options.fake })
   const recovered = store.recoverInterruptedRuns()

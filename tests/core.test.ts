@@ -12,6 +12,7 @@ import {
   slugify
 } from '../src/core/ids.ts'
 import { AppError } from '../src/core/errors.ts'
+import { assertDispatchLimit, effectiveMaxActiveRuns } from '../src/core/limits.ts'
 import { renderPrompt, DEFAULT_PROMPT_TEMPLATE } from '../src/core/prompt.ts'
 import { taskCreateSchema } from '../src/core/schema.ts'
 import type { Project, Task } from '../src/core/types.ts'
@@ -117,6 +118,34 @@ test('positionBetween produces stable fractional positions', () => {
   assert.equal(positionBetween(2000, 1000), 3024)
 })
 
+test('the effective active run limit prefers the project over the board default', () => {
+  assert.equal(effectiveMaxActiveRuns({ projectLimit: 2, boardLimit: 5, activeRuns: 0 }), 2)
+  assert.equal(effectiveMaxActiveRuns({ projectLimit: null, boardLimit: 5, activeRuns: 0 }), 5)
+  assert.equal(
+    effectiveMaxActiveRuns({ projectLimit: null, boardLimit: null, activeRuns: 0 }),
+    null
+  )
+})
+
+test('assertDispatchLimit refuses only a project that is at its cap', () => {
+  assert.doesNotThrow(() =>
+    assertDispatchLimit('PAY', { projectLimit: 2, boardLimit: null, activeRuns: 1 })
+  )
+  assert.doesNotThrow(() =>
+    assertDispatchLimit('PAY', { projectLimit: null, boardLimit: null, activeRuns: 99 })
+  )
+  assert.throws(
+    () => assertDispatchLimit('PAY', { projectLimit: 2, boardLimit: null, activeRuns: 2 }),
+    (error: unknown) => {
+      assert.ok(error instanceof AppError)
+      assert.equal(error.code, 'concurrency_limited')
+      assert.equal(error.status, 429)
+      assert.deepEqual(error.data, { project: 'PAY', limit: 2, activeRuns: 2 })
+      return true
+    }
+  )
+})
+
 function makeProject(): Project {
   return {
     id: 'proj_1',
@@ -130,6 +159,7 @@ function makeProject(): Project {
     defaultAgent: 'codex',
     promptTemplateId: null,
     concurrency: 2,
+    maxActiveRuns: null,
     autoDispatch: true,
     state: 'active',
     createdAt: 1,

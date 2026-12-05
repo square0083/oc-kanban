@@ -12,6 +12,7 @@ export const projectCreateSchema = z.object({
   defaultAgent: z.string().min(1).default('codex'),
   promptTemplateId: z.string().nullish(),
   concurrency: z.number().int().min(1).max(16).default(2),
+  maxActiveRuns: z.number().int().min(1).max(100).nullish(),
   autoDispatch: z.boolean().default(true)
 })
 
@@ -25,6 +26,7 @@ export const projectPatchSchema = z.object({
   defaultAgent: z.string().min(1).optional(),
   promptTemplateId: z.string().nullish(),
   concurrency: z.number().int().min(1).max(16).optional(),
+  maxActiveRuns: z.number().int().min(1).max(100).nullish(),
   autoDispatch: z.boolean().optional(),
   state: z.enum(PROJECT_STATES).optional()
 })

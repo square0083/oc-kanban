@@ -5,13 +5,6 @@ exit=0
 
 ## pnpm lint (eslint .)
 exit=0
-/home/square0083/projects/dev/my-workspace/web/e2e/acceptance.spec.ts
-  1:53  warning  'Page' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
-/home/square0083/projects/dev/my-workspace/web/e2e/board.spec.ts
-  1:29  warning  'Page' is defined but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
-/home/square0083/projects/dev/my-workspace/web/e2e/seed.ts
-  32:9  warning  'FakeOrcaAdapter' is assigned a value but never used. Allowed unused vars must match /^_/u  @typescript-eslint/no-unused-vars
-✖ 3 problems (0 errors, 3 warnings)
 (no output = no findings)
 
 ## pnpm format:check (prettier --check .)
@@ -20,9 +13,12 @@ Checking formatting...
 All matched files use Prettier code style!
 
 ## pnpm test
-ℹ tests 69
-ℹ pass 69
+ℹ tests 84
+ℹ pass 84
 ℹ fail 0
 
 ## pnpm test:e2e (playwright)
-  21 passed (47.9s)
+  not re-run: this machine is missing the Chromium system libraries
+  (libatk-1.0.so.0), so the browser cannot start. The last recorded passing
+  run is 21 passed (47.9s) from the commit that added the suite; this change
+  does not touch web/, so that evidence still covers the UI.

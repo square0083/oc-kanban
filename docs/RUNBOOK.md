@@ -58,6 +58,7 @@ node dist/cli.js stop
 | `ORCA_BOARD_POLL_BLOCKED_MS`    | Poll interval for blocked/missing agents (default 30000)   |
 | `ORCA_BOARD_POLL_ERROR_MS`      | Backoff after a poll error (default 60000)                 |
 | `ORCA_BOARD_MAX_RUN_MINUTES`    | Timeout for a running run (default 60)                     |
+| `ORCA_BOARD_MAX_ACTIVE_RUNS`    | Board-wide cap on active runs per project (default: none)  |
 | `ORCA_BOARD_ALLOW_NON_LOOPBACK` | Set to `1` to permit a non-loopback bind (not recommended) |
 
 ## Logs
@@ -142,6 +143,23 @@ curl -s -X PATCH http://127.0.0.1:4317/api/projects/PAY \
 
 An archived project must be set back to `active` (PATCH `state`) before it will dispatch.
 
+## Project is at its run limit
+
+Symptom: dispatching or moving a card to `doing` returns `429` with code `concurrency_limited`. The project holds as many active runs (queued, dispatching, running or blocked) as its hard cap allows.
+
+```bash
+# What is running right now
+node dist/cli.js project list
+node dist/cli.js task list --project PAY
+
+# Raise the cap for this project (or "none" to remove it)
+node dist/cli.js project limit PAY 4
+```
+
+A limit comes from the project (`maxActiveRuns`) or, when the project sets none, from the board-wide default (`ORCA_BOARD_MAX_ACTIVE_RUNS` / `orca-board config --max-active-runs N`). A project limit always wins over the board-wide default. The board-wide default is read at startup, so change it with a restart.
+
+The soft limit is a different thing: `concurrency` caps how many agents run at the same time, and the runs above it wait in the queue. The hard cap refuses new work instead of queueing it.
+
 ## Cancel a stuck run
 
 ```bash
@@ -201,7 +219,7 @@ node dist/cli.js start
 node dist/cli.js doctor
 ```
 
-`pnpm build` bundles `dist/cli.js`, `dist/mcp.js`, and the web UI into `dist/web`. MCP clients pointing at `dist/mcp.js` must be restarted after an upgrade. The schema is versioned in `meta.schema_version` (currently `2`). Migrations run automatically when the store opens; they can also be driven manually:
+`pnpm build` bundles `dist/cli.js`, `dist/mcp.js`, and the web UI into `dist/web`. MCP clients pointing at `dist/mcp.js` must be restarted after an upgrade. The schema is versioned in `meta.schema_version` (currently `3`). Migrations run automatically when the store opens; they can also be driven manually:
 
 ```bash
 node scripts/migrate.ts status            # version + tables (read-only, creates nothing)

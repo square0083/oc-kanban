@@ -24,6 +24,8 @@ export interface HarnessOptions {
   adapter?: FakeOrcaAdapter
   maxRunMinutes?: number
   webhookSecret?: string | null
+  /** Board-wide hard cap on the active runs of a project. */
+  maxActiveRuns?: number | null
 }
 
 export interface Harness {
@@ -65,9 +67,10 @@ export async function startHarness(options: HarnessOptions = {}): Promise<Harnes
     token,
     webDist: '',
     orcaCli: 'orca',
-    webhookSecret: options.webhookSecret ?? null
+    webhookSecret: options.webhookSecret ?? null,
+    maxActiveRuns: options.maxActiveRuns ?? null
   }
-  const store = openStore(dbPath)
+  const store = openStore(dbPath, { maxActiveRuns: config.maxActiveRuns })
   const bus = new EventBus()
   const adapter =
     options.adapter ??
@@ -685,6 +688,12 @@ const milestoneDefs: Record<string, MilestoneDef> = {
                 store.db.prepare('PRAGMA table_info(tasks)').all() as Array<{ name: string }>
               ).map((row) => row.name)
               if (!columns.includes('pr_url')) throw new Error('pr_url column missing after up')
+              const projectColumns = (
+                store.db.prepare('PRAGMA table_info(projects)').all() as Array<{ name: string }>
+              ).map((row) => row.name)
+              if (!projectColumns.includes('max_active_runs')) {
+                throw new Error('max_active_runs column missing after up')
+              }
               return `schema v${SCHEMA_VERSION}, rolled back and upgraded again`
             } finally {
               store.close()
@@ -853,6 +862,35 @@ const milestoneDefs: Record<string, MilestoneDef> = {
         }
       },
       {
+        id: 'm3.concurrency-limit',
+        name: 'a project at its hard cap refuses new dispatches with concurrency_limited',
+        run: async (h) => {
+          await createProject(h, { key: 'CAP', concurrency: 1, maxActiveRuns: 1 })
+          const first = await createTask(h, 'CAP', { title: 'First', status: 'todo' })
+          const second = await createTask(h, 'CAP', { title: 'Second', status: 'todo' })
+
+          const one = await h.api('POST', `/api/tasks/${first.key}/dispatch`, {})
+          if (one.status !== 201) throw new Error(`dispatch failed: ${one.status}`)
+
+          const two = await h.api('POST', `/api/tasks/${second.key}/dispatch`, {})
+          if (two.status !== 429) throw new Error(`expected 429, got ${two.status}`)
+          const error = (two.body as unknown as { error?: { code?: string } }).error
+          if (error?.code !== 'concurrency_limited') throw new Error(`code=${error?.code}`)
+
+          // The refused card keeps its status and no second run was created.
+          const detail = await h.api<Task>('GET', `/api/tasks/${second.key}`)
+          const status = (detail.body as unknown as { data: Task }).data.status
+          if (status !== 'todo') throw new Error(`status=${status}`)
+          const runs = h.store.listRuns({ project: 'CAP' })
+          if (runs.length !== 1) throw new Error(`runs=${runs.length}`)
+
+          // Moving a card to doing is refused the same way.
+          const move = await h.api('POST', `/api/tasks/${second.key}/move`, { status: 'doing' })
+          if (move.status !== 429) throw new Error(`move status=${move.status}`)
+          return 'second dispatch and move refused with 429, no card moved'
+        }
+      },
+      {
         id: 'm3.adapter-snapshot',
         name: 'the Orca CLI adapter still parses the captured real JSON payloads',
         run: async () => {
@@ -878,6 +916,7 @@ const milestoneDefs: Record<string, MilestoneDef> = {
             defaultAgent: 'codex',
             promptTemplateId: null,
             concurrency: 2,
+            maxActiveRuns: null,
             autoDispatch: true,
             state: 'active' as const,
             createdAt: 0,

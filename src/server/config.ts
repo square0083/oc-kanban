@@ -15,6 +15,11 @@ export interface BoardConfig {
   pollBlockedMs: number
   pollErrorMs: number
   maxRunMinutes: number
+  /**
+   * Board-wide hard cap on the active runs of a project. `null` leaves every
+   * project without a limit unless it sets one of its own.
+   */
+  maxActiveRuns: number | null
 }
 
 export function boardHome(): string {
@@ -37,6 +42,14 @@ function resolveOrcaCli(): string {
   return process.env.ORCA_CLI?.trim() || process.env.ORCA_CLI_COMMAND?.trim() || 'orca'
 }
 
+/** Reads the board-wide active run cap; anything invalid means "no cap". */
+function resolveMaxActiveRuns(): number | null {
+  const raw = process.env.ORCA_BOARD_MAX_ACTIVE_RUNS?.trim()
+  if (!raw) return null
+  const parsed = Number(raw)
+  return Number.isInteger(parsed) && parsed >= 1 ? parsed : null
+}
+
 export function defaultConfig(): BoardConfig {
   return {
     host: process.env.ORCA_BOARD_HOST?.trim() || '127.0.0.1',
@@ -49,7 +62,8 @@ export function defaultConfig(): BoardConfig {
     pollRunningMs: Number(process.env.ORCA_BOARD_POLL_RUNNING_MS || 10_000),
     pollBlockedMs: Number(process.env.ORCA_BOARD_POLL_BLOCKED_MS || 30_000),
     pollErrorMs: Number(process.env.ORCA_BOARD_POLL_ERROR_MS || 60_000),
-    maxRunMinutes: Number(process.env.ORCA_BOARD_MAX_RUN_MINUTES || 60)
+    maxRunMinutes: Number(process.env.ORCA_BOARD_MAX_RUN_MINUTES || 60),
+    maxActiveRuns: resolveMaxActiveRuns()
   }
 }
 

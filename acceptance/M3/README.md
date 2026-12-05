@@ -15,6 +15,7 @@ The core run lifecycle:
 - `S12` - restart keeps runs, resumes polling, and creates no duplicates.
 - `m3.recovery` - a crash during `dispatching` requeues the run (or resumes a known workspace) without a duplicate worktree.
 - `m3.adopt-orphan` - a worktree Orca created before the crash is adopted, so the run resumes instead of dispatching a second time.
+- `m3.concurrency-limit` - a project at its hard cap refuses a new dispatch and a move to `doing` with `429 concurrency_limited`.
 - `m3.adapter-snapshot` - the Orca CLI adapter still parses the JSON captured from a real Orca run (`fixtures/orca-json/`).
 
 ## How to run
@@ -27,21 +28,22 @@ Raw output: [`verify.txt`](verify.txt).
 
 ## Result
 
-PASS - 12/12 checks, ~1.2 s (Node v26.13.1).
+PASS - 13/13 checks, ~1.2 s (Node v26.13.1).
 
-| Check           | Result | Detail                                                  |
-| --------------- | ------ | ------------------------------------------------------- |
-| S3              | PASS   | worktree created in 36 ms (threshold <= 30000 ms)       |
-| S4              | PASS   | run completed by agent                                  |
-| S5              | PASS   | poll inferred review, unverified=true                   |
-| S6              | PASS   | attention set, run still polling                        |
-| S7              | PASS   | stayed in doing, attention raised                       |
-| S8              | PASS   | one run, one worktree                                   |
-| S9              | PASS   | 2 running, 1 queued                                     |
-| S11             | PASS   | dispatch rejected with project_unmapped                 |
-| S12             | PASS   | run persisted, polling resumed, no duplicate            |
-| m3.recovery     | PASS   | requeued without duplicate, known workspace resumed     |
-| m3.adopt-orphan | PASS   | adopted ADO-1-orphan-worktree without a second dispatch |
+| Check                | Result | Detail                                                   |
+| -------------------- | ------ | -------------------------------------------------------- |
+| S3                   | PASS   | worktree created in 36 ms (threshold <= 30000 ms)        |
+| S4                   | PASS   | run completed by agent                                   |
+| S5                   | PASS   | poll inferred review, unverified=true                    |
+| S6                   | PASS   | attention set, run still polling                         |
+| S7                   | PASS   | stayed in doing, attention raised                        |
+| S8                   | PASS   | one run, one worktree                                    |
+| S9                   | PASS   | 2 running, 1 queued                                      |
+| S11                  | PASS   | dispatch rejected with project_unmapped                  |
+| S12                  | PASS   | run persisted, polling resumed, no duplicate             |
+| m3.recovery          | PASS   | requeued without duplicate, known workspace resumed      |
+| m3.adopt-orphan      | PASS   | adopted ADO-1-orphan-worktree without a second dispatch  |
+| m3.concurrency-limit | PASS   | second dispatch and move refused with 429, no card moved |
 
 Polling checks mark runs due explicitly (`nextPollAt=0`) and call one `poller.tick()`, so convergence is demonstrated in one cycle. Production cadence is governed by `ORCA_BOARD_POLL_RUNNING_MS` / `ORCA_BOARD_POLL_BLOCKED_MS`.
 

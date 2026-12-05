@@ -7,8 +7,8 @@ This directory records the milestone acceptance runs for Orca Board. Every `veri
 ```bash
 pnpm install
 pnpm build
-node --test --test-reporter=spec tests/*.test.ts   # 70 tests
-node scripts/verify.ts all                          # 30 checks
+node --test --test-reporter=spec tests/*.test.ts   # 84 tests
+node scripts/verify.ts all                          # 31 checks
 # or one milestone at a time:
 node scripts/verify.ts m0
 node scripts/verify.ts m1
@@ -27,14 +27,14 @@ The verify harness starts the real Hono app against a temporary SQLite database 
 | [M0](M0/README.md)    | Boot, per-project keys, move, sync, migrations, doctor, auth              | 6      | PASS 6/6   | [verify.txt](M0/verify.txt)          |
 | [M1](M1/README.md)    | Board visibility and project isolation (S1, S2, S10)                      | 3      | PASS 3/3   | [verify.txt](M1/verify.txt)          |
 | [M2](M2/README.md)    | Agent callback and MCP tool surface (S1, S4, MCP list + call)             | 4      | PASS 4/4   | [verify.txt](M2/verify.txt)          |
-| [M3](M3/README.md)    | Dispatch, polling, concurrency, restart, crash recovery (S3-S9, S11, S12) | 12     | PASS 12/12 | [verify.txt](M3/verify.txt)          |
+| [M3](M3/README.md)    | Dispatch, polling, concurrency, restart, crash recovery (S3-S9, S11, S12) | 13     | PASS 13/13 | [verify.txt](M3/verify.txt)          |
 | [M4](M4/README.md)    | GitHub webhook idempotency, HMAC, PR backlink, issue sync (S13)           | 4      | PASS 4/4   | [verify.txt](M4/verify.txt)          |
 | [M5](M5/README.md)    | Auth/loopback, CLI and offline doctor (S14, CLI help)                     | 3      | PASS 3/3   | [verify.txt](M5/verify.txt)          |
 | [WEB](WEB/README.md)  | Playwright suite: acceptance scenarios S1-S14 in a real browser           | 21     | PASS 21/21 | [playwright.txt](WEB/playwright.txt) |
 | [L4](L4-agent-e2e.md) | Real Orca worktree + real OpenCode agent + MCP callback                   | -      | PASS       | [L4-agent-e2e.md](L4-agent-e2e.md)   |
-| all                   | Every scenario plus milestone extras                                      | 30     | PASS 30/30 | [verify-all.txt](verify-all.txt)     |
+| all                   | Every scenario plus milestone extras                                      | 31     | PASS 31/31 | [verify-all.txt](verify-all.txt)     |
 
-Raw all-milestone result: `30/30 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real agent + MCP callback: [L4-agent-e2e.md](L4-agent-e2e.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
+Raw all-milestone result: `31/31 checks passed` (Node v26.13.1). Real Orca L3 smoke: [L3-real-orca.md](L3-real-orca.md). Real agent + MCP callback: [L4-agent-e2e.md](L4-agent-e2e.md). Real MCP clients: [M2/mcp-clients.md](M2/mcp-clients.md). Soak: `pnpm soak` (`SOAK_MINUTES=1440` for 24 h). Code-quality gates: [M5/quality.txt](M5/quality.txt) (typecheck, eslint, prettier). Browser acceptance: [WEB/playwright.txt](WEB/playwright.txt) (S1-S14 driven through Playwright).
 
 ## Scenario matrix
 
@@ -77,15 +77,16 @@ All timings come from the recorded run on this machine; they are evidence that t
 - `tests/db.test.ts` - per-project `KEY-1`, isolation, fractional moves, duplicate key conflict, one-active-run, external-link upsert, leases, path inference, filters, comments, labels.
 - `tests/api.test.ts` - auth `401`, project/task create/list/move, invalid transition `409`, comments, cwd inference, dispatch idempotency, unmapped dispatch, sync, cancel, GitHub webhook idempotency, malformed JSON.
 - `tests/leases.test.ts` - `listRunsDue` + `acquirePollLease` across two SQLite connections; terminal/queued runs are not due.
+- `tests/limits.test.ts` - the hard cap on active runs: a dispatch, a move to `doing` and a card created in `doing` are all refused with `429 concurrency_limited`, the refused card keeps its status, a finished run frees the slot, and the board-wide default loses against a project limit.
 
-Last recorded result: **74/74 passing** in ~2 s. Raw output: [`tests.txt`](tests.txt).
+Last recorded result: **84/84 passing** in ~2 s. Raw output: [`tests.txt`](tests.txt).
 
 ## Overall known issues and risks
 
 See [the README section](../README.md#known-issues-and-risks) for details. Summary:
 
 - Remote/SSH Orca environments are forwarded but not validated end-to-end.
-- `concurrency_limited` is reserved; excess runs are queued rather than rejected with `429`.
+- The hard cap on active runs (`maxActiveRuns`) is opt-in: without it, excess runs are queued as before.
 - The poller's change check is local-git based; remote workspaces are marked `unverified`.
 - Webhook HMAC is optional (`ORCA_BOARD_WEBHOOK_SECRET`); the signed path is tested.
 - Playwright needs system Chromium dependencies on a minimal machine.

@@ -51,12 +51,14 @@ Defined in `src/core/errors.ts`:
 | `conflict`             | 409  | Duplicate project key, or cancel with no active run         |
 | `unauthorized`         | 401  | Missing or invalid bearer token                             |
 | `project_unmapped`     | 409  | Dispatch refused because the project is not mapped/active   |
-| `concurrency_limited`  | 429  | Reserved for concurrency refusal at the API edge            |
+| `concurrency_limited`  | 429  | The project is at its hard cap on active runs               |
 | `orca_cli_failed`      | 502  | The `orca` CLI failed or returned unusable output           |
 | `orca_cli_missing`     | 503  | The `orca` executable was not found                         |
 | `dispatch_in_progress` | 409  | A task already has an active run (store-level guard)        |
 | `forbidden`            | 403  | Invalid GitHub webhook signature                            |
 | `internal`             | 500  | Unhandled server error                                      |
+
+`concurrency_limited` carries `data: { project, limit, activeRuns }`, so a client can tell how full the project is and retry later.
 
 ## Health and diagnostics
 
@@ -118,6 +120,7 @@ List projects with health/statistics.
       "defaultAgent": "codex",
       "promptTemplateId": null,
       "concurrency": 2,
+      "maxActiveRuns": 3,
       "autoDispatch": true,
       "state": "active",
       "createdAt": 1765000000000,
@@ -139,21 +142,24 @@ List projects with health/statistics.
 
 Create a project. Returns `201`.
 
-| Field               | Type              | Required | Default   |
-| ------------------- | ----------------- | -------- | --------- |
-| `key`               | string, 2-6 chars | yes      | -         |
-| `name`              | string, 1-120     | yes      | -         |
-| `repoPath`          | string            | yes      | -         |
-| `orcaRepoId`        | string \| null    | no       | `null`    |
-| `orcaHostId`        | string            | no       | `"local"` |
-| `orcaEnvironment`   | string \| null    | no       | `null`    |
-| `defaultBaseBranch` | string            | no       | `"main"`  |
-| `defaultAgent`      | string            | no       | `"codex"` |
-| `promptTemplateId`  | string \| null    | no       | `null`    |
-| `concurrency`       | integer 1-16      | no       | `2`       |
-| `autoDispatch`      | boolean           | no       | `true`    |
+| Field               | Type                  | Required | Default   |
+| ------------------- | --------------------- | -------- | --------- |
+| `key`               | string, 2-6 chars     | yes      | -         |
+| `name`              | string, 1-120         | yes      | -         |
+| `repoPath`          | string                | yes      | -         |
+| `orcaRepoId`        | string \| null        | no       | `null`    |
+| `orcaHostId`        | string                | no       | `"local"` |
+| `orcaEnvironment`   | string \| null        | no       | `null`    |
+| `defaultBaseBranch` | string                | no       | `"main"`  |
+| `defaultAgent`      | string                | no       | `"codex"` |
+| `promptTemplateId`  | string \| null        | no       | `null`    |
+| `concurrency`       | integer 1-16          | no       | `2`       |
+| `maxActiveRuns`     | integer 1-100 \| null | no       | `null`    |
+| `autoDispatch`      | boolean               | no       | `true`    |
 
 Keys are normalized to uppercase and must match `^[A-Z][A-Z0-9]{1,5}$`. Duplicate keys (case-insensitive) return `409 conflict`. The project starts `active` when `orcaRepoId` is supplied, otherwise `unmapped`.
+
+`concurrency` is the soft limit: how many agents may run at the same time. Extra runs wait in the queue. `maxActiveRuns` is the hard limit: how many runs (queued, dispatching, running or blocked) the project may hold at once. `null` means the project follows the board-wide default (`ORCA_BOARD_MAX_ACTIVE_RUNS`), which is unlimited unless it is set.
 
 ```http
 POST /api/projects
@@ -169,7 +175,7 @@ Content-Type: application/json
 
 ### `PATCH /api/projects/:ref`
 
-Partial update. Accepted fields: `name`, `repoPath`, `orcaRepoId`, `orcaHostId`, `orcaEnvironment`, `defaultBaseBranch`, `defaultAgent`, `promptTemplateId`, `concurrency`, `autoDispatch`, `state` (`active` | `unmapped` | `archived`). Setting `orcaRepoId` also sets `state` to `active` (or `unmapped` when null). Returns the updated project.
+Partial update. Accepted fields: `name`, `repoPath`, `orcaRepoId`, `orcaHostId`, `orcaEnvironment`, `defaultBaseBranch`, `defaultAgent`, `promptTemplateId`, `concurrency`, `maxActiveRuns`, `autoDispatch`, `state` (`active` | `unmapped` | `archived`). Setting `orcaRepoId` also sets `state` to `active` (or `unmapped` when null). `maxActiveRuns: null` removes the project limit and hands the project back to the board-wide default. Returns the updated project.
 
 ### `POST /api/projects/:ref/sync`
 
@@ -273,7 +279,7 @@ Move a task. Returns the updated task.
 - Moving to `review` or `done` completes the active run with `resultSource: "agent"`.
 - Moving a `sourceKind: "github"` task to `done` calls `gh issue close` for its external link; moving it back out of `done` calls `gh issue reopen`. Failures are recorded as activity but do not block the move.
 - After a run completes, the server calls `gh pr list --head <branch>` in the worktree and stores the first PR URL on the task as `prUrl` (best effort, local workspaces only). The lookup runs in a background queue, so a slow or missing `gh` never delays the run reconciliation; a failure is recorded as a `pr.link_failed` activity and leaves the run and task state untouched.
-- Moving to `doing` triggers dispatch when the project has `autoDispatch`.
+- Moving to `doing` triggers dispatch when the project has `autoDispatch`. A project at its `maxActiveRuns` hard cap returns `429 concurrency_limited` and the card keeps its old status: the limit is checked before the card moves, so a refused move leaves no half-dispatched card behind.
 
 ### `POST /api/tasks/:ref/claim`
 
@@ -301,6 +307,7 @@ Queue a run for this task. Returns `201` with the run.
 
 - If the task is already `done`: `409 invalid_transition`.
 - If the project is not `active` (unmapped/archived): `409 project_unmapped`.
+- If the project is at its `maxActiveRuns` hard cap: `429 concurrency_limited`, and nothing is changed.
 - If the task already has an active run: that run is returned; no new worktree is created.
 - If the task is `backlog` or `todo`, it is first moved to `doing` by the system.
 - Dispatch is asynchronous: the dispatcher claims the run and creates the worktree/agent.

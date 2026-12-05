@@ -14,6 +14,7 @@ import type {
   TaskWithDetail
 } from '../core/types.ts'
 import { AppError } from '../core/errors.ts'
+import { assertDispatchLimit } from '../core/limits.ts'
 import { migrateUp } from './migrations.ts'
 import {
   assertTaskTransition,
@@ -53,6 +54,7 @@ function mapProject(row: Row): Project {
     defaultAgent: String(row.default_agent ?? 'codex'),
     promptTemplateId: row.prompt_template_id == null ? null : String(row.prompt_template_id),
     concurrency: Number(row.concurrency ?? 2),
+    maxActiveRuns: row.max_active_runs == null ? null : Number(row.max_active_runs),
     autoDispatch: bool(row.auto_dispatch),
     state: String(row.state ?? 'active') as Project['state'],
     createdAt: Number(row.created_at),
@@ -171,14 +173,20 @@ export interface CreateTaskRecord {
 
 export class BoardStore {
   readonly db: DatabaseSync
+  /**
+   * Board-wide fallback for the hard cap on active runs. `null` means the
+   * board does not limit projects that do not set a limit of their own.
+   */
+  private readonly boardMaxActiveRuns: number | null
 
-  constructor(dbPath: string) {
+  constructor(dbPath: string, options: { maxActiveRuns?: number | null } = {}) {
     if (dbPath !== ':memory:') mkdirSync(path.dirname(dbPath), { recursive: true })
     this.db = new DatabaseSync(dbPath)
     this.db.exec('PRAGMA journal_mode = WAL')
     this.db.exec('PRAGMA foreign_keys = ON')
     this.db.exec('PRAGMA busy_timeout = 5000')
     migrateUp(this.db)
+    this.boardMaxActiveRuns = options.maxActiveRuns ?? null
   }
 
   close(): void {
@@ -247,6 +255,7 @@ export class BoardStore {
     defaultAgent?: string
     promptTemplateId?: string | null
     concurrency?: number
+    maxActiveRuns?: number | null
     autoDispatch?: boolean
   }): Project {
     const key = normalizeProjectKey(input.key)
@@ -260,8 +269,8 @@ export class BoardStore {
       .prepare(
         `INSERT INTO projects
          (id,key,name,repo_path,orca_repo_id,orca_host_id,orca_environment,default_base_branch,
-          default_agent,prompt_template_id,concurrency,auto_dispatch,state,created_at,updated_at)
-         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
+          default_agent,prompt_template_id,concurrency,max_active_runs,auto_dispatch,state,created_at,updated_at)
+         VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`
       )
       .run(
         id,
@@ -275,6 +284,7 @@ export class BoardStore {
         input.defaultAgent ?? 'codex',
         input.promptTemplateId ?? null,
         input.concurrency ?? 2,
+        input.maxActiveRuns ?? null,
         input.autoDispatch === false ? 0 : 1,
         input.orcaRepoId ? 'active' : 'unmapped',
         ts,
@@ -301,6 +311,7 @@ export class BoardStore {
       defaultAgent?: string
       promptTemplateId?: string | null
       concurrency?: number
+      maxActiveRuns?: number | null
       autoDispatch?: boolean
       state?: Project['state']
     }
@@ -324,6 +335,7 @@ export class BoardStore {
     if (patch.defaultAgent !== undefined) set('default_agent', patch.defaultAgent)
     if (patch.promptTemplateId !== undefined) set('prompt_template_id', patch.promptTemplateId)
     if (patch.concurrency !== undefined) set('concurrency', patch.concurrency)
+    if (patch.maxActiveRuns !== undefined) set('max_active_runs', patch.maxActiveRuns)
     if (patch.autoDispatch !== undefined) set('auto_dispatch', patch.autoDispatch ? 1 : 0)
     if (patch.state !== undefined) set('state', patch.state)
     if (fields.length === 0) return project
@@ -331,6 +343,30 @@ export class BoardStore {
     values.push(project.id)
     this.db.prepare(`UPDATE projects SET ${fields.join(', ')} WHERE id = ?`).run(...values)
     return this.requireProject(project.id)
+  }
+
+  /** Active runs of a project: queued, dispatching, running or blocked. */
+  countActiveRuns(projectId: string): number {
+    const row = this.db
+      .prepare(
+        `SELECT COUNT(*) AS n FROM runs
+         WHERE project_id = ? AND state IN ('queued','dispatching','running','blocked')`
+      )
+      .get(projectId) as Row
+    return Number(row.n)
+  }
+
+  /**
+   * Throws `concurrency_limited` when one more run would push the project past
+   * its hard cap. Callers use it before they touch any state, so a refused
+   * dispatch leaves no half-finished card behind.
+   */
+  assertDispatchAllowed(project: Project): void {
+    assertDispatchLimit(project.key, {
+      projectLimit: project.maxActiveRuns,
+      boardLimit: this.boardMaxActiveRuns,
+      activeRuns: this.countActiveRuns(project.id)
+    })
   }
 
   // ---------- tasks ----------
@@ -734,6 +770,9 @@ export class BoardStore {
       throw new AppError('dispatch_in_progress', 'task already has an active run', {
         taskId: task.id
       })
+    // The count and the insert are two synchronous statements, so no other
+    // request can slip in between them: the hard cap cannot be overshot.
+    this.assertDispatchAllowed(this.requireProject(task.projectId))
     const id = newId()
     const ts = now()
     this.db
@@ -1095,6 +1134,9 @@ function dedupe(values: string[]): string[] {
   return [...new Set(values.map((value) => value.trim()).filter(Boolean))]
 }
 
-export function openStore(dbPath: string): BoardStore {
-  return new BoardStore(dbPath)
+export function openStore(
+  dbPath: string,
+  options: { maxActiveRuns?: number | null } = {}
+): BoardStore {
+  return new BoardStore(dbPath, options)
 }

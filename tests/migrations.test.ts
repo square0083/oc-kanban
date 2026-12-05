@@ -56,6 +56,7 @@ test('a fresh database is migrated to the latest schema version', () => {
     const store = openStore(path.join(dir, 'board.db'))
     assert.equal(currentVersion(store.db), SCHEMA_VERSION)
     assert.ok(columnNames(store.db, 'tasks').includes('pr_url'))
+    assert.ok(columnNames(store.db, 'projects').includes('max_active_runs'))
     assert.ok(tableNames(store.db).includes('projects'))
     store.close()
   } finally {
@@ -122,8 +123,10 @@ test('a database created by an older version is upgraded in place', () => {
     migrateUp(db, 1)
     assert.equal(currentVersion(db), 1)
     assert.equal(columnNames(db, 'tasks').includes('pr_url'), false)
+    assert.equal(columnNames(db, 'projects').includes('max_active_runs'), false)
     assert.equal(migrateUp(db), SCHEMA_VERSION)
     assert.equal(columnNames(db, 'tasks').includes('pr_url'), true)
+    assert.equal(columnNames(db, 'projects').includes('max_active_runs'), true)
     db.close()
   } finally {
     rmSync(dir, { recursive: true, force: true })
@@ -165,8 +168,8 @@ test('migrate up creates the database and status reports the schema version', as
     assert.equal(status.versionAfter, SCHEMA_VERSION)
     assert.equal(status.created, false)
     assert.ok(status.tables.includes('tasks'))
-    // The schema version is currently 2 (baseline + task pr_url).
-    assert.ok(SCHEMA_VERSION >= 2)
+    // The schema version is currently 3 (baseline + task pr_url + project max_active_runs).
+    assert.ok(SCHEMA_VERSION >= 3)
   } finally {
     rmSync(dir, { recursive: true, force: true })
   }

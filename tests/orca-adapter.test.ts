@@ -39,6 +39,7 @@ const project: Project = {
   defaultAgent: 'codex',
   promptTemplateId: null,
   concurrency: 2,
+  maxActiveRuns: null,
   autoDispatch: true,
   state: 'active',
   createdAt: 0,

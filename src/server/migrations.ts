@@ -47,6 +47,19 @@ export const MIGRATIONS: Migration[] = [
       if (!columnExists(db, 'tasks', 'pr_url')) return
       db.exec('ALTER TABLE tasks DROP COLUMN pr_url')
     }
+  },
+  {
+    id: '0003_project_max_active_runs',
+    up: (db) => {
+      if (!tableExists(db, 'projects')) return
+      if (columnExists(db, 'projects', 'max_active_runs')) return
+      db.exec('ALTER TABLE projects ADD COLUMN max_active_runs INTEGER')
+    },
+    down: (db) => {
+      if (!tableExists(db, 'projects')) return
+      if (!columnExists(db, 'projects', 'max_active_runs')) return
+      db.exec('ALTER TABLE projects DROP COLUMN max_active_runs')
+    }
   }
 ]
 

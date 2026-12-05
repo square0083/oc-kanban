@@ -86,6 +86,8 @@ Use `attention: true` when a human needs to intervene. Use `unverified: false` o
 
 Moving to `doing` triggers dispatch when the project has `autoDispatch`. Illegal moves return a tool error with the board's `invalid_transition` details.
 
+A project at its hard cap on active runs refuses the move with `concurrency_limited` (HTTP 429); the card keeps its old status. See [API.md](API.md#error-codes).
+
 ### `board_comment`
 
 `id` required; `body` required (markdown); optional `authorRef` (agent name or session id). The comment is stored with `authorKind: "agent"`.
@@ -97,6 +99,8 @@ Moving to `doing` triggers dispatch when the project has `autoDispatch`. Illegal
 ### `board_dispatch_task`
 
 `id` required; optional `agent` override. Queues a run and returns it. The project must be mapped to an Orca repo; unmapped projects return `project_unmapped`.
+
+When the project already holds as many active runs as its hard cap allows, the call returns `concurrency_limited` (HTTP 429) with `data: { project, limit, activeRuns }` and nothing is queued. An agent should treat this as "try again later" instead of retrying in a loop.
 
 ## Project inference via cwd
 

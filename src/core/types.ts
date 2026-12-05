@@ -32,6 +32,12 @@ export interface Project {
   defaultAgent: string
   promptTemplateId: string | null
   concurrency: number
+  /**
+   * Hard cap on the active runs of this project (queued, dispatching, running
+   * or blocked). `null` means the project follows the board-wide default,
+   * which is `null` as well unless one is configured.
+   */
+  maxActiveRuns: number | null
   autoDispatch: boolean
   state: ProjectState
   createdAt: number
